@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="googlebot" content="noindex,nofollow">
+<title>Glofy · Admin del Sales Deck</title>
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{--bg:#171717;--panel:#212121;--card:#282828;--card2:#2f2f2f;--line:#3a3a3a;--lime:#ceff00;--lime-d:#b8e600;--txt:#ededed;--muted:#a0a0a0;--muted2:#777;--red:#ff7a6b;--sans:"Montserrat",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:14px;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+a{color:var(--lime)}
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.lg{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:34px 32px}
+.lg img{height:30px;margin-bottom:22px}
+.lg h1{font-size:22px;margin:0 0 6px}.lg p{color:var(--muted);margin:0 0 22px;line-height:1.5}
+.f{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.f>label,.lbl{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=url],select,textarea{background:#1a1a1a;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:14px;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--lime)}
+textarea{resize:vertical;min-height:62px;line-height:1.45}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 13px;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--txt);font-size:13px}
+.btn:hover{border-color:#5a5a5a}
+.btn.pri{background:var(--lime);color:#111;border-color:var(--lime)}
+.btn.pri:hover{background:var(--lime-d)}
+.btn.pri:disabled{opacity:.45;cursor:not-allowed}
+.btn.dng{color:var(--red)}
+.btn.sm{padding:5px 9px;font-size:12px;border-radius:8px}
+.btn.ic{padding:5px 8px;min-width:30px;justify-content:center}
+.err{color:var(--red);min-height:18px;margin-top:10px;font-size:13px}
+/* layout */
+#app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+aside img{height:24px;margin:0 8px 6px}
+aside .sub{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 8px 18px}
+aside button.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:none;background:none;border-radius:10px;padding:10px 12px;cursor:pointer;font-weight:600;color:#cfcfcf}
+aside button.nav:hover{background:#2a2a2a}
+aside button.nav.cur{background:var(--lime);color:#111}
+aside .me{margin-top:auto;border-top:1px solid var(--line);padding:14px 8px 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+aside .me b{color:var(--txt);display:block}
+main{min-width:0}
+.top{position:sticky;top:0;z-index:20;background:rgba(23,23,23,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:14px 26px;display:flex;align-items:center;gap:12px}
+.top h2{font-size:18px;margin:0;margin-right:auto}
+.dirty{font-size:12px;font-weight:700;color:#111;background:#ffd166;border-radius:999px;padding:4px 10px}
+.saved{font-size:12px;color:var(--muted)}
+.wrap{padding:22px 26px 80px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.panel h3{margin:0 0 4px;font-size:16px}
+.panel .hint{color:var(--muted);font-size:12.5px;margin:0 0 14px;line-height:1.5}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* slides */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.sl-list{display:flex;flex-direction:column;gap:8px}
+.sl{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.sl.open{border-color:#5d6b1f}
+.sl-h{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer}
+.sl-h .n{width:28px;height:28px;border-radius:8px;background:#2f2f2f;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:var(--lime);flex:none}
+.sl-h .tt{flex:1;min-width:0}
+.sl-h .tt b{display:block;font-size:14px}
+.sl-h .tt span{font-size:12px;color:var(--muted)}
+.sl.off .sl-h .tt{opacity:.45}
+.tog{position:relative;width:38px;height:22px;flex:none}
+.tog input{opacity:0;width:0;height:0}
+.tog span{position:absolute;inset:0;background:#444;border-radius:999px;cursor:pointer;transition:.2s}
+.tog span::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#ddd;transition:.2s}
+.tog input:checked+span{background:var(--lime)}
+.tog input:checked+span::after{left:19px;background:#111}
+.sl-b{border-top:1px solid var(--line);padding:14px}
+.preview{position:sticky;top:76px}
+.pv-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#111}
+.pv-frame iframe{position:absolute;left:0;top:0;width:1600px;height:900px;border:0;transform-origin:0 0}
+.pv-bar{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.pv-bar small{color:var(--muted);margin-left:auto}
+/* generic form */
+.fg{display:flex;flex-direction:column;gap:12px}
+.fg-field{display:flex;flex-direction:column;gap:6px}
+.fg-i18n{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fg-i18n .lg-k{position:relative}
+.fg-i18n .lg-k::before{content:attr(data-l);position:absolute;right:8px;top:7px;font-size:10px;font-weight:800;color:var(--muted2);pointer-events:none}
+.fg-arr{border:1px dashed #444;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.fg-item{background:#242424;border:1px solid #353535;border-radius:10px;padding:10px;display:flex;gap:8px}
+.fg-item .bd{flex:1;min-width:0}
+.fg-item .ct{display:flex;flex-direction:column;gap:4px}
+.fg-obj{display:flex;flex-direction:column;gap:10px}
+.fg-obj.box{border-left:2px solid #3f3f3f;padding-left:10px}
+.img-f{display:flex;gap:8px;align-items:center}
+.img-f img{width:64px;height:40px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:#111;flex:none}
+.fg-num{max-width:140px}
+/* tables */
+table.t{width:100%;border-collapse:collapse}
+table.t th{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:6px;border-bottom:1px solid #2e2e2e;vertical-align:middle}
+table.t input{padding:6px 8px;font-size:13px;border-radius:8px}
+table.t input.num{width:84px;text-align:right}
+table.t th.num{text-align:right}
+.grp{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.grp-h{display:grid;grid-template-columns:1fr 1fr 1.3fr auto;gap:10px;align-items:end;margin-bottom:12px}
+.scroll-x{overflow-x:auto}
+.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:#333;color:#ddd}
+.pill.admin{background:var(--lime);color:#111}
+.pill.off{background:#4a2a26;color:#ffb4a8}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-size:26px;color:var(--lime)}
+.kpi span{color:var(--muted);font-size:12.5px}
+.toast{position:fixed;right:22px;bottom:22px;z-index:100;background:#2b2b2b;border:1px solid var(--line);border-left:4px solid var(--lime);border-radius:12px;padding:12px 16px;max-width:420px;box-shadow:0 20px 50px rgba(0,0,0,.4);font-size:13.5px;line-height:1.5}
+.toast.bad{border-left-color:var(--red)}
+.modal{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal .box{width:min(520px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.modal h3{margin:0 0 12px}
+.code{font-family:ui-monospace,Menlo,monospace;background:#111;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px;letter-spacing:.04em;user-select:all}
+@media (max-width:1100px){.split{grid-template-columns:1fr}.preview{position:static}#app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap}aside .me,aside .sub{display:none}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form class="lg" id="lgForm">
+    <img src="assets/logo-white.svg" alt="Glofy">
+    <h1>Admin del Sales Deck</h1>
+    <p>Edición de contenidos, tarifas y accesos. Solo para usuarios con rol admin.</p>
+    <div class="f"><label for="lgEmail">Mail corporativo</label><input id="lgEmail" type="email" autocomplete="username" required></div>
+    <div class="f"><label for="lgPass">Contraseña</label><input id="lgPass" type="password" autocomplete="current-password" required></div>
+    <button class="btn pri" style="width:100%;justify-content:center;padding:12px" id="lgBtn">Ingresar</button>
+    <div class="err" id="lgErr"></div>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <aside>
+    <img src="assets/logo-white.svg" alt="Glofy">
+    <div class="sub">Sales Deck · Admin</div>
+    <button class="nav" data-tab="slides">Slides</button>
+    <button class="nav" data-tab="pricing">Tarifas</button>
+    <button class="nav" data-tab="general">General</button>
+    <button class="nav" data-tab="users">Usuarios</button>
+    <button class="nav" data-tab="activity">Actividad</button>
+    <button class="nav" data-tab="versions">Versiones</button>
+    <button class="nav" data-tab="account">Mi cuenta</button>
+    <div class="me" id="me"></div>
+  </aside>
+  <main>
+    <div class="top">
+      <h2 id="tabTitle"></h2>
+      <span class="dirty hidden" id="dirty">Cambios sin publicar</span>
+      <span class="saved" id="savedInfo"></span>
+      <a class="btn" href="index.html" target="_blank" rel="noopener">Abrir presentación ↗</a>
+      <button class="btn" id="discardBtn">Descartar</button>
+      <button class="btn pri" id="saveBtn" disabled>Publicar cambios</button>
+    </div>
+    <div class="wrap" id="view"></div>
+  </main>
+</div>
+<div id="modalHost"></div>
+
+<script>
+(function(){
+'use strict';
+var API = (window.GLOFY_DECK && window.GLOFY_DECK.API_URL) || '';
+var TOKEN_KEY = 'glofy_deck_session';
+var S = { token:null, user:null, content:null, original:'', meta:{}, tab:'slides', openSlide:null, pvLang:'es' };
+
+var ERR = { invalid_credentials:'Mail o contraseña incorrectos.', locked:'Demasiados intentos. Esperá 15 minutos.', forbidden:'Tu usuario no tiene permisos de admin.', session_expired:'La sesión venció. Volvé a ingresar.', unauthorized:'Tu acceso no está activo.', network:'Error de conexión.', invalid_email:'Mail inválido.', domain_not_allowed:'Solo se permiten mails @glofy.co o @glofystaffing.com.', weak_password:'La contraseña debe tener al menos 8 caracteres.', password_required:'Para un usuario nuevo hace falta contraseña.', cannot_demote_self:'No podés quitarte el rol admin ni desactivarte.', cannot_delete_self:'No podés eliminar tu propio usuario.', invalid_content:'El contenido no tiene el formato esperado.', content_too_large:'El contenido supera el tamaño permitido.', not_found:'No encontrado.', config:'Falta configurar API_URL en config.js.', server_error:'Error inesperado del servidor.' };
+function em(e){ return ERR[e && e.message] || ERR.server_error; }
+
+function api(action, payload){
+  if (!API || /REEMPLAZAR/.test(API)) return Promise.reject(new Error('config'));
+  return fetch(API, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: action, token: S.token }, payload || {})) })
+    .then(function(r){ return r.json(); }, function(){ throw new Error('network'); })
+    .then(function(d){ if (!d.ok) { if (d.error === 'session_expired') { relogin(); } throw new Error(d.error || 'server_error'); } return d; });
+}
+function $(s, r){ return (r || document).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function toast(msg, bad){ var d = document.createElement('div'); d.className = 'toast' + (bad ? ' bad' : ''); d.textContent = msg; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, bad ? 6000 : 3200); }
+function fmtDate(iso){ if (!iso) return '—'; var d = new Date(iso); if (isNaN(d)) return iso; return d.toLocaleString('es-AR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }); }
+function tx(v){ return v && typeof v === 'object' ? (v.es || v.en || '') : (v || ''); }
+
+/* ------------- session ------------- */
+(function(){ try { var s = JSON.parse(localStorage.getItem(TOKEN_KEY) || 'null'); if (s && s.expiresAt > Date.now() && s.user && s.user.role === 'admin') { S.token = s.token; S.user = s.user; boot(); return; } } catch(e){} showLogin(); })();
+function showLogin(msg){ $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); $('#lgErr').textContent = msg || ''; }
+function relogin(){ try { localStorage.removeItem(TOKEN_KEY); } catch(e){} S.token = null; showLogin(ERR.session_expired); }
+$('#lgForm').addEventListener('submit', function(e){
+  e.preventDefault(); $('#lgBtn').disabled = true; $('#lgErr').textContent = '';
+  api('login', { email: $('#lgEmail').value, password: $('#lgPass').value }).then(function(d){
+    if (d.user.role !== 'admin') { api('logout', { token: d.token }); throw new Error('forbidden'); }
+    S.token = d.token; S.user = d.user;
+    try { localStorage.setItem(TOKEN_KEY, JSON.stringify({ token: d.token, expiresAt: d.expiresAt, user: d.user })); } catch(e){}
+    $('#lgPass').value = ''; boot();
+  }).catch(function(err){ $('#lgErr').textContent = em(err); }).then(function(){ $('#lgBtn').disabled = false; });
+});
+
+function boot(){
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+  $('#me').innerHTML = '<b>' + esc(S.user.name || S.user.email) + '</b>' + esc(S.user.email) + '<br><a href="#" id="outBtn">Cerrar sesión</a>';
+  $('#outBtn').addEventListener('click', function(e){ e.preventDefault(); if (isDirty() && !confirm('Hay cambios sin publicar. ¿Salir igual?')) return; api('logout').catch(function(){}); relogin(); $('#lgErr').textContent = ''; });
+  $('#view').innerHTML = '<div class="panel">Cargando contenido…</div>';
+  api('content', { context: 'admin' }).then(function(d){
+    S.content = d.content; S.original = JSON.stringify(d.content); S.meta = d.meta || {};
+    renderSaved(); go(S.tab);
+  }).catch(function(err){ $('#view').innerHTML = '<div class="panel">' + esc(em(err)) + '</div>'; });
+}
+$$('aside .nav').forEach(function(b){ b.addEventListener('click', function(){ go(b.getAttribute('data-tab')); }); });
+var TITLES = { slides:'Slides de la presentación', pricing:'Tarifas y calculadora', general:'Configuración general', users:'Usuarios y accesos', activity:'Actividad', versions:'Versiones publicadas', account:'Mi cuenta' };
+function go(tab){
+  S.tab = tab; $$('aside .nav').forEach(function(b){ b.classList.toggle('cur', b.getAttribute('data-tab') === tab); });
+  $('#tabTitle').textContent = TITLES[tab]; window.scrollTo(0, 0);
+  ({ slides: viewSlides, pricing: viewPricing, general: viewGeneral, users: viewUsers, activity: viewActivity, versions: viewVersions, account: viewAccount })[tab]();
+}
+
+/* ------------- dirty / save ------------- */
+function isDirty(){ return S.content && JSON.stringify(S.content) !== S.original; }
+var pvTimer = null;
+function changed(){ var d = isDirty(); $('#dirty').classList.toggle('hidden', !d); $('#saveBtn').disabled = !d; clearTimeout(pvTimer); pvTimer = setTimeout(pushPreview, 250); }
+function renderSaved(){ $('#savedInfo').textContent = S.meta && S.meta.updatedAt ? 'Publicado ' + fmtDate(S.meta.updatedAt) + (S.meta.updatedBy ? ' · ' + S.meta.updatedBy : '') : ''; changed(); }
+window.addEventListener('beforeunload', function(e){ if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+$('#discardBtn').addEventListener('click', function(){ if (!isDirty() || !confirm('¿Descartar todos los cambios sin publicar?')) return; S.content = JSON.parse(S.original); changed(); go(S.tab); });
+$('#saveBtn').addEventListener('click', function(){
+  modal('<h3>Publicar cambios</h3><p class="hint" style="color:var(--muted);margin:0 0 12px">Los comerciales ven la versión nueva al abrir la presentación. La versión anterior queda guardada en Versiones.</p><div class="f"><label>Nota del cambio (opcional)</label><input type="text" id="mNote" placeholder="Ej.: actualización de tarifas Q1"></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="mGo">Publicar</button></div>', function(box, close){
+    $('#mNote', box).focus();
+    $('#mGo', box).addEventListener('click', function(){
+      var b = this; b.disabled = true; b.textContent = 'Publicando…';
+      var err = validate(S.content); if (err) { toast(err, true); b.disabled = false; b.textContent = 'Publicar'; return; }
+      api('saveContent', { content: S.content, note: $('#mNote', box).value }).then(function(d){
+        S.original = JSON.stringify(S.content); S.meta = d.meta; renderSaved(); close(); toast('Cambios publicados.');
+      }).catch(function(e){ toast(em(e), true); b.disabled = false; b.textContent = 'Publicar'; });
+    });
+  });
+});
+function validate(c){
+  var ids = {}; var dup = null;
+  (c.pricing.groups || []).forEach(function(g){ (g.roles || []).forEach(function(r){ if (!r.id) dup = 'Hay un puesto sin ID.'; if (ids[r.id]) dup = 'El ID de puesto "' + r.id + '" está repetido.'; ids[r.id] = 1; }); });
+  if (dup) return dup;
+  var sids = {}; for (var i = 0; i < c.slides.length; i++) { if (sids[c.slides[i].id]) return 'ID de slide repetido: ' + c.slides[i].id; sids[c.slides[i].id] = 1; }
+  return '';
+}
+function modal(html, onMount){
+  var host = $('#modalHost'); host.innerHTML = '<div class="modal"><div class="box">' + html + '</div></div>';
+  var box = $('.box', host); function close(){ host.innerHTML = ''; }
+  $$('[data-close]', box).forEach(function(b){ b.addEventListener('click', close); });
+  $('.modal', host).addEventListener('click', function(e){ if (e.target.classList.contains('modal')) close(); });
+  if (onMount) onMount(box, close);
+}
+
+/* ------------- generic form ------------- */
+var LABELS = { title:'Título', titleAccent:'Título · parte destacada', eyebrow:'Antetítulo', subtitle:'Bajada', paragraphs:'Párrafos', lead:'Frase principal', pillars:'Pilares (chips)', image:'Imagen', roles:'Perfiles', rolesTitle:'Título de perfiles', service:'Servicio', tagline:'Tagline', columns:'Columnas', items:'Ítems', text:'Texto', regions:'Regiones', countries:'Países', name:'Nombre', x:'Mapa · X (0–1039)', y:'Mapa · Y (0–529)', labelPos:'Posición de la etiqueta', hub:'Hub de talento', label:'Etiqueta', stats:'Indicadores', value:'Valor (el número se anima)', clientsTitle:'Título · clientes', clientsImage:'Imagen de logos de clientes', techTitle:'Título · tecnologías', technologies:'Tecnologías', rating:'Calificación', ratingLabel:'Texto junto a la calificación', source:'Fuente', highlights:'Reseñas destacadas', score:'Puntaje', project:'Proyecto', link:'Link', intro:'Introducción', badges:'Sellos (texto)', cards:'Tarjetas', footnote:'Nota al pie', badgeImages:'Imágenes de sellos', fromLabel:'Texto “Desde”', perMonth:'Texto “por mes”', note:'Nota', defaultRole:'Puesto inicial', defaultSeniority:'Seniority inicial', defaultLanguage:'Idioma inicial', defaultCurrency:'Moneda inicial', pre:'Texto previo', accent:'Texto destacado', thanks:'Agradecimiento', contactTitle:'Título del contacto', steps:'Próximos pasos', website:'Sitio web', badge:'Sello', confidential:'Leyenda de confidencialidad (header)', footer:'Pie', brand:'Marca', planName:'Nombre del plan', priceLabel:'Etiqueta del precio', allIn:'Texto “todo incluido”', includesTitle:'Título de lo incluido', includes:'La tarifa incluye', savingsLabel:'Título de ahorro', savingsNote:'Texto de ahorro', localRefLabel:'Etiqueta referencia local', disclaimer:'Disclaimer', labels:'Etiquetas de la calculadora', role:'Puesto', seniority:'Seniority', language:'Idioma', currency:'Moneda', ssr:'Semi-Senior', sr:'Senior', es:'Español', bi:'Bilingüe', matrix:'Título de la tabla de combinaciones', onRequest:'Texto “a consultar”' };
+var ENUMS = { labelPos:['right','left','top','bottom'], defaultSeniority:['ssr','sr'], defaultLanguage:['es','bi'], defaultCurrency:['usd','eur'] };
+var ASSETS = ['assets/hero-1.jpg','assets/hero-2.jpg','assets/office-dark.jpg','assets/talent-headset.jpg','assets/team-laptop.jpg','assets/team-group.jpg','assets/clutch-reviews.jpg','assets/clients.png','assets/badge-dpf.png','assets/badge-gdpr.png','assets/globe.png','assets/grp-high.jpg','assets/grp-enterprise.jpg','assets/grp-core.jpg','assets/grp-nodev.jpg'];
+function isI18n(v){ if (!v || typeof v !== 'object' || Array.isArray(v)) return false; var k = Object.keys(v); return k.length > 0 && k.every(function(x){ return (x === 'en' || x === 'es') && typeof v[x] === 'string'; }); }
+function isImgKey(k){ return /image|img|images$/i.test(k || ''); }
+function lab(k){ return LABELS[k] || (/^\d+$/.test(k) ? '' : k); }
+function blankOf(v){ if (Array.isArray(v)) return []; if (v && typeof v === 'object') { var o = {}; Object.keys(v).forEach(function(k){ o[k] = blankOf(v[k]); }); return o; } if (typeof v === 'number') return 0; if (typeof v === 'boolean') return false; return ''; }
+
+/* Renders an editor for obj[key]; calls onChange after edits. */
+function field(parent, key, obj, opts){
+  opts = opts || {};
+  var v = obj[key];
+  var wrap = document.createElement('div'); wrap.className = 'fg-field';
+  var L = opts.label != null ? opts.label : lab(key);
+  if (L) { var l = document.createElement('div'); l.className = 'lbl'; l.textContent = L; wrap.appendChild(l); }
+  if (isI18n(v)) {
+    var g = document.createElement('div'); g.className = 'fg-i18n';
+    var long = (v.en || '').length > 70 || (v.es || '').length > 70;
+    ['en','es'].forEach(function(lg){
+      var c = document.createElement('div'); c.className = 'lg-k'; c.setAttribute('data-l', lg.toUpperCase());
+      var inp = document.createElement(long ? 'textarea' : 'input'); if (!long) inp.type = 'text';
+      inp.value = v[lg] || ''; if (long) inp.rows = Math.min(8, Math.ceil(Math.max((v.en || '').length, (v.es || '').length) / 70) + 1);
+      inp.addEventListener('input', function(){ v[lg] = inp.value; changed(); });
+      c.appendChild(inp); g.appendChild(c);
+    });
+    wrap.appendChild(g);
+  } else if (Array.isArray(v)) {
+    var box = document.createElement('div'); box.className = 'fg-arr';
+    function draw(){
+      box.innerHTML = '';
+      v.forEach(function(item, i){
+        var it = document.createElement('div'); it.className = 'fg-item';
+        var bd = document.createElement('div'); bd.className = 'bd';
+        field(bd, i, v, { label: '' });
+        var ct = document.createElement('div'); ct.className = 'ct';
+        ct.innerHTML = '<button class="btn ic sm" title="Subir">↑</button><button class="btn ic sm" title="Bajar">↓</button><button class="btn ic sm dng" title="Quitar">✕</button>';
+        var bs = $$('button', ct);
+        bs[0].onclick = function(){ if (i > 0) { var t = v[i - 1]; v[i - 1] = v[i]; v[i] = t; draw(); changed(); } };
+        bs[1].onclick = function(){ if (i < v.length - 1) { var t = v[i + 1]; v[i + 1] = v[i]; v[i] = t; draw(); changed(); } };
+        bs[2].onclick = function(){ if (confirm('¿Quitar este ítem?')) { v.splice(i, 1); draw(); changed(); } };
+        it.appendChild(bd); it.appendChild(ct); box.appendChild(it);
+      });
+      var add = document.createElement('button'); add.className = 'btn sm'; add.textContent = '+ Agregar'; add.style.alignSelf = 'flex-start';
+      add.onclick = function(){ var tpl = v.length ? blankOf(v[v.length - 1]) : (opts.template ? clone(opts.template) : { en:'', es:'' }); v.push(tpl); draw(); changed(); };
+      box.appendChild(add);
+    }
+    draw(); wrap.appendChild(box);
+  } else if (v && typeof v === 'object') {
+    var o = document.createElement('div'); o.className = 'fg-obj' + (L ? ' box' : '');
+    Object.keys(v).forEach(function(k){ field(o, k, v, {}); });
+    wrap.appendChild(o);
+  } else if (typeof v === 'boolean') {
+    var lb = document.createElement('label'); lb.className = 'tog'; lb.innerHTML = '<input type="checkbox"' + (v ? ' checked' : '') + '><span></span>';
+    $('input', lb).onchange = function(){ obj[key] = this.checked; changed(); };
+    wrap.appendChild(lb);
+  } else if (ENUMS[key] || key === 'defaultRole') {
+    var opts2 = key === 'defaultRole' ? allRoles().map(function(r){ return [r.id, r.name]; }) : ENUMS[key].map(function(x){ return [x, x]; });
+    var s = document.createElement('select'); s.innerHTML = opts2.map(function(o){ return '<option value="' + esc(o[0]) + '"' + (o[0] === v ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('');
+    s.onchange = function(){ obj[key] = s.value; changed(); }; s.style.maxWidth = '320px';
+    wrap.appendChild(s);
+  } else if (typeof v === 'number' || key === 'x' || key === 'y') {
+    var n = document.createElement('input'); n.type = 'number'; n.className = 'fg-num'; n.value = v; n.step = 'any';
+    n.oninput = function(){ obj[key] = n.value === '' ? 0 : Number(n.value); changed(); };
+    wrap.appendChild(n);
+  } else if (isImgKey(String(opts.parentKey || key)) || /^assets\//.test(String(v))) {
+    var f = document.createElement('div'); f.className = 'img-f';
+    f.innerHTML = '<img alt=""><input type="text" list="assetList">';
+    var im = $('img', f), ip = $('input', f); ip.value = v || ''; im.src = v || '';
+    ip.oninput = function(){ obj[key] = ip.value.trim(); im.src = ip.value.trim(); changed(); };
+    wrap.appendChild(f);
+  } else {
+    var t = document.createElement(String(v).length > 90 ? 'textarea' : 'input'); if (t.tagName === 'INPUT') t.type = 'text';
+    t.value = v == null ? '' : v; t.oninput = function(){ obj[key] = t.value; changed(); };
+    wrap.appendChild(t);
+  }
+  parent.appendChild(wrap);
+  return wrap;
+}
+function allRoles(){ var o = []; (S.content.pricing.groups || []).forEach(function(g){ (g.roles || []).forEach(function(r){ o.push(r); }); }); return o; }
+document.body.insertAdjacentHTML('beforeend', '<datalist id="assetList">' + ASSETS.map(function(a){ return '<option value="' + a + '">'; }).join('') + '</datalist>');
+
+/* ------------- preview ------------- */
+var pvFrame = null, pvReady = false, pvSlide = null;
+function previewHTML(){ return '<div class="preview"><div class="pv-frame" id="pvBox"><iframe id="pvFrame" src="index.html?preview=1" title="Vista previa"></iframe></div><div class="pv-bar"><div class="row"><button class="btn sm" data-pl="es">ES</button><button class="btn sm" data-pl="en">EN</button><button class="btn sm" id="pvBuild">Ver animación completa</button></div><small>Vista previa del borrador · no publicado</small></div></div>'; }
+function mountPreview(){
+  pvFrame = $('#pvFrame'); pvReady = false; if (!pvFrame) return;
+  var fitPv = function(){ var b = $('#pvBox'); if (b && pvFrame) pvFrame.style.transform = 'scale(' + (b.clientWidth / 1600) + ')'; };
+  fitPv(); window.addEventListener('resize', fitPv);
+  $$('[data-pl]').forEach(function(b){ b.onclick = function(){ S.pvLang = b.getAttribute('data-pl'); pushPreview(); }; });
+  $('#pvBuild').onclick = function(){ pushPreview(99); };
+}
+window.addEventListener('message', function(e){ if (e.origin === location.origin && e.data && e.data.type === 'glofy-preview-ready') { pvReady = true; pushPreview(); } });
+function pushPreview(build){
+  if (!pvFrame || !pvReady || !pvFrame.contentWindow) return;
+  pvFrame.contentWindow.postMessage({ type:'glofy-preview', content: clone(S.content), user: S.user, lang: S.pvLang, slideId: pvSlide, build: build == null ? 0 : build }, location.origin);
+}
+
+/* ------------- tab: slides ------------- */
+var TYPE_NAMES = { cover:'Portada', about:'Sobre nosotros', solutions:'Soluciones', advantages:'Beneficios Glofy', latam:'Ventajas LATAM', markets:'Mercados (mapa)', stats:'Estadísticas y clientes', clutch:'Clutch', privacy:'Protección de datos', pricingGroups:'Tarifas por grupo', pricingCalculator:'Calculadora de tarifas', closing:'Cierre y contacto' };
+function viewSlides(){
+  var v = $('#view');
+  v.innerHTML = '<div class="split"><div><div class="panel" style="padding:14px 18px"><p class="hint" style="margin:0">Activá/desactivá slides, cambiá el orden y editá los textos en inglés y español. La vista previa muestra el borrador; los comerciales lo ven recién al <b>publicar</b>.</p></div><div class="sl-list" id="slList"></div></div>' + previewHTML() + '</div>';
+  drawSlides(); mountPreview();
+}
+function drawSlides(){
+  var list = $('#slList'); list.innerHTML = '';
+  var sl = S.content.slides;
+  sl.forEach(function(s, i){
+    var el = document.createElement('div'); el.className = 'sl' + (s.enabled === false ? ' off' : '') + (S.openSlide === s.id ? ' open' : '');
+    el.innerHTML = '<div class="sl-h"><span class="n">' + (i + 1) + '</span><div class="tt"><b>' + esc(tx(s.chapter)) + '</b><span>' + esc(TYPE_NAMES[s.type] || s.type) + ' · ' + esc(s.id) + '</span></div>' +
+      '<label class="tog" title="Mostrar en la presentación"><input type="checkbox"' + (s.enabled !== false ? ' checked' : '') + '><span></span></label>' +
+      '<button class="btn ic sm" data-a="up" title="Subir">↑</button><button class="btn ic sm" data-a="down" title="Bajar">↓</button></div>';
+    var h = $('.sl-h', el);
+    h.addEventListener('click', function(e){ if (e.target.closest('button,label')) return; S.openSlide = S.openSlide === s.id ? null : s.id; pvSlide = s.id; drawSlides(); pushPreview(); });
+    $('input', h).addEventListener('change', function(){ s.enabled = this.checked; el.classList.toggle('off', !this.checked); changed(); });
+    $('[data-a=up]', h).onclick = function(){ if (i > 0) { sl.splice(i - 1, 0, sl.splice(i, 1)[0]); drawSlides(); changed(); } };
+    $('[data-a=down]', h).onclick = function(){ if (i < sl.length - 1) { sl.splice(i + 1, 0, sl.splice(i, 1)[0]); drawSlides(); changed(); } };
+    if (S.openSlide === s.id) {
+      var b = document.createElement('div'); b.className = 'sl-b fg';
+      field(b, 'chapter', s, { label: 'Nombre corto (índice y línea de tiempo)' });
+      if (s.type === 'markets') { var hn = document.createElement('p'); hn.className = 'hint'; hn.style.margin = '0'; hn.textContent = 'Para ubicar un país en el mapa, ajustá X/Y y mirá la vista previa (Argentina ≈ 273/416, Madrid ≈ 455/146).'; b.appendChild(hn); }
+      if (s.type === 'pricingGroups' || s.type === 'pricingCalculator') { var hp = document.createElement('p'); hp.className = 'hint'; hp.style.margin = '0'; hp.innerHTML = 'Los valores de esta slide salen de la pestaña <b>Tarifas</b>.'; b.appendChild(hp); }
+      Object.keys(s.data || {}).forEach(function(k){ field(b, k, s.data, {}); });
+      el.appendChild(b);
+    }
+    list.appendChild(el);
+  });
+}
+
+/* ------------- tab: pricing ------------- */
+var RK = [['usd','ssr_es'],['usd','ssr_bi'],['usd','sr_es'],['usd','sr_bi'],['eur','ssr_es'],['eur','ssr_bi'],['eur','sr_es'],['eur','sr_bi']];
+var RKL = { ssr_es:'SSr · ES', ssr_bi:'SSr · Bi', sr_es:'Sr · ES', sr_bi:'Sr · Bi' };
+function viewPricing(){
+  var p = S.content.pricing; var v = $('#view');
+  v.innerHTML = '<div class="split"><div>' +
+    '<div class="panel"><h3>Tarifas por puesto</h3><p class="hint">Tarifa mensual todo incluido. SSr = Semi-Senior · Sr = Senior · ES = hispanohablante · Bi = bilingüe. Un valor en 0 se muestra como “A consultar”. El ID identifica al puesto en la calculadora: usá minúsculas sin espacios.</p>' +
+    '<div class="row"><span class="lbl">Herramientas</span><input type="number" id="fx" step="0.0001" style="width:110px" placeholder="0.8715"><button class="btn sm" id="fxGo">Recalcular EUR desde USD</button><button class="btn sm" id="addGrp">+ Grupo</button></div></div>' +
+    '<div class="panel"><h3>Referencia de contratación local</h3><p class="hint">Se usa para calcular el % de ahorro: (referencia − tarifa Glofy) ÷ referencia.</p><div class="scroll-x"><table class="t" id="refT"></table></div></div>' +
+    '</div>' + previewHTML() + '</div>' +
+    '<div id="grps"></div>' +
+    '<div class="panel"><h3>Textos de la calculadora</h3><div class="fg" id="pTexts"></div></div>';
+  pvSlide = 'calculator';
+  drawGroups();
+  var rt = $('#refT');
+  rt.innerHTML = '<tr><th>Moneda</th>' + ['ssr_es','ssr_bi','sr_es','sr_bi'].map(function(k){ return '<th class="num">' + RKL[k] + '</th>'; }).join('') + '</tr>' + ['usd','eur'].map(function(c){ return '<tr><td><b>' + c.toUpperCase() + '</b></td>' + ['ssr_es','ssr_bi','sr_es','sr_bi'].map(function(k){ return '<td style="text-align:right"><input class="num" type="number" data-c="' + c + '" data-k="' + k + '" value="' + esc(p.localRef[c][k]) + '"></td>'; }).join('') + '</tr>'; }).join('');
+  $$('input', rt).forEach(function(i){ i.oninput = function(){ p.localRef[i.getAttribute('data-c')][i.getAttribute('data-k')] = Number(i.value) || 0; changed(); }; });
+  var pt = $('#pTexts');
+  Object.keys(p).forEach(function(k){ if (k !== 'groups' && k !== 'localRef') field(pt, k, p, {}); });
+  $('#fxGo').onclick = function(){ var f = Number($('#fx').value); if (!(f > 0)) { toast('Ingresá un tipo de cambio válido (EUR por cada USD).', true); return; } if (!confirm('Se reemplazan todas las tarifas en EUR por USD × ' + f + ' (redondeado a 10). ¿Continuar?')) return; allRoles().forEach(function(r){ ['ssr_es','ssr_bi','sr_es','sr_bi'].forEach(function(k){ r.rates.eur[k] = Math.round((Number(r.rates.usd[k]) || 0) * f / 10) * 10; }); }); ['ssr_es','ssr_bi','sr_es','sr_bi'].forEach(function(k){ p.localRef.eur[k] = Math.round(p.localRef.usd[k] * f / 10) * 10; }); viewPricing(); changed(); };
+  $('#addGrp').onclick = function(){ p.groups.push({ id: 'grp' + Date.now().toString(36), name: { en:'New group', es:'Nuevo grupo' }, image: 'assets/hero-2.jpg', roles: [] }); drawGroups(); changed(); };
+  mountPreview();
+}
+function emptyRates(){ return { usd:{ sr_bi:0, sr_es:0, ssr_bi:0, ssr_es:0 }, eur:{ sr_bi:0, sr_es:0, ssr_bi:0, ssr_es:0 } }; }
+function drawGroups(){
+  var p = S.content.pricing; var host = $('#grps'); host.innerHTML = '';
+  p.groups.forEach(function(g, gi){
+    var el = document.createElement('div'); el.className = 'grp';
+    el.innerHTML = '<div class="grp-h"><div class="f" style="margin:0"><label>Grupo · EN</label><input type="text" data-f="en" value="' + esc(g.name.en) + '"></div><div class="f" style="margin:0"><label>Grupo · ES</label><input type="text" data-f="es" value="' + esc(g.name.es) + '"></div><div class="f" style="margin:0"><label>Imagen</label><div class="img-f"><img src="' + esc(g.image) + '" alt=""><input type="text" list="assetList" data-f="img" value="' + esc(g.image) + '"></div></div><div class="row"><button class="btn ic sm" data-a="gu">↑</button><button class="btn ic sm" data-a="gd">↓</button><button class="btn ic sm dng" data-a="gx">✕</button></div></div>' +
+      '<div class="scroll-x"><table class="t"><tr><th>ID</th><th>Puesto</th>' + RK.map(function(k){ return '<th class="num">' + k[0].toUpperCase() + ' ' + RKL[k[1]] + '</th>'; }).join('') + '<th></th></tr>' +
+      g.roles.map(function(r, ri){ return '<tr data-ri="' + ri + '"><td><input type="text" data-r="id" value="' + esc(r.id) + '" style="width:120px"></td><td><input type="text" data-r="name" value="' + esc(r.name) + '" style="min-width:170px"></td>' + RK.map(function(k){ return '<td><input class="num" type="number" data-c="' + k[0] + '" data-k="' + k[1] + '" value="' + esc(r.rates[k[0]][k[1]]) + '"></td>'; }).join('') + '<td style="white-space:nowrap"><button class="btn ic sm" data-a="ru">↑</button><button class="btn ic sm" data-a="rd">↓</button><button class="btn ic sm dng" data-a="rx">✕</button></td></tr>'; }).join('') +
+      '</table></div><button class="btn sm" data-a="radd" style="margin-top:10px">+ Puesto</button>';
+    $('[data-f=en]', el).oninput = function(){ g.name.en = this.value; changed(); };
+    $('[data-f=es]', el).oninput = function(){ g.name.es = this.value; changed(); };
+    $('[data-f=img]', el).oninput = function(){ g.image = this.value.trim(); $('.grp-h img', el).src = g.image; changed(); };
+    $('[data-a=gu]', el).onclick = function(){ if (gi > 0) { p.groups.splice(gi - 1, 0, p.groups.splice(gi, 1)[0]); drawGroups(); changed(); } };
+    $('[data-a=gd]', el).onclick = function(){ if (gi < p.groups.length - 1) { p.groups.splice(gi + 1, 0, p.groups.splice(gi, 1)[0]); drawGroups(); changed(); } };
+    $('[data-a=gx]', el).onclick = function(){ if (confirm('¿Eliminar el grupo "' + g.name.es + '" y sus ' + g.roles.length + ' puestos?')) { p.groups.splice(gi, 1); drawGroups(); changed(); } };
+    $('[data-a=radd]', el).onclick = function(){ g.roles.push({ id: g.id + '_' + Date.now().toString(36).slice(-4), name: 'Nuevo puesto', rates: emptyRates() }); drawGroups(); changed(); };
+    $$('tr[data-ri]', el).forEach(function(tr){
+      var ri = Number(tr.getAttribute('data-ri')); var r = g.roles[ri];
+      $('[data-r=id]', tr).oninput = function(){ r.id = this.value.trim(); changed(); };
+      $('[data-r=name]', tr).oninput = function(){ r.name = this.value; changed(); };
+      $$('input.num', tr).forEach(function(i){ i.oninput = function(){ r.rates[i.getAttribute('data-c')][i.getAttribute('data-k')] = Number(i.value) || 0; changed(); }; i.onfocus = function(){ pvSlide = 'calculator'; }; });
+      $('[data-a=ru]', tr).onclick = function(){ if (ri > 0) { g.roles.splice(ri - 1, 0, g.roles.splice(ri, 1)[0]); drawGroups(); changed(); } };
+      $('[data-a=rd]', tr).onclick = function(){ if (ri < g.roles.length - 1) { g.roles.splice(ri + 1, 0, g.roles.splice(ri, 1)[0]); drawGroups(); changed(); } };
+      $('[data-a=rx]', tr).onclick = function(){ if (confirm('¿Quitar ' + r.name + '?')) { g.roles.splice(ri, 1); drawGroups(); changed(); } };
+    });
+    host.appendChild(el);
+  });
+}
+
+/* ------------- tab: general ------------- */
+function viewGeneral(){
+  var v = $('#view');
+  v.innerHTML = '<div class="panel"><h3>Textos generales</h3><div class="fg" id="gen"></div></div>' +
+    '<div class="panel"><h3>Respaldo del contenido</h3><p class="hint">Descargá el contenido completo (textos + tarifas) en JSON, o importá un archivo exportado antes. Importar reemplaza el borrador; recién se publica al tocar “Publicar cambios”. El archivo incluye tarifas: guardalo en un lugar privado.</p><div class="row"><button class="btn" id="exp">Descargar JSON</button><label class="btn">Importar JSON<input type="file" id="imp" accept="application/json" class="hidden"></label></div></div>';
+  var g = $('#gen'); Object.keys(S.content.settings).forEach(function(k){ field(g, k, S.content.settings, {}); });
+  $('#exp').onclick = function(){ download('glofy-deck-content-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(S.content, null, 1)); };
+  $('#imp').onchange = function(){ var f = this.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function(){ try { var c = JSON.parse(rd.result); if (!c.slides || !c.pricing) throw 0; S.content = c; changed(); toast('Contenido importado en el borrador. Revisalo y publicá.'); go('slides'); } catch(e){ toast('El archivo no es un contenido válido.', true); } }; rd.readAsText(f); };
+}
+function download(name, text){ var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type:'application/json' })); a.download = name; a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000); }
+
+/* ------------- tab: users ------------- */
+function genPass(){ var a = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; var r = new Uint32Array(12); crypto.getRandomValues(r); return Array.prototype.map.call(r, function(x){ return a[x % a.length]; }).join(''); }
+function viewUsers(){
+  var v = $('#view'); v.innerHTML = '<div class="panel"><div class="row" style="justify-content:space-between"><div><h3>Usuarios</h3><p class="hint" style="margin:0">Comerciales (rol <b>sales</b>) ven la presentación. Admins además editan contenidos, tarifas y accesos. Solo mails @glofy.co o @glofystaffing.com.</p></div><button class="btn pri" id="newU">+ Nuevo usuario</button></div></div><div class="panel"><div class="scroll-x" id="uT">Cargando…</div></div>';
+  $('#newU').onclick = function(){ userForm(null); };
+  api('users').then(function(d){
+    $('#uT').innerHTML = '<table class="t"><tr><th>Nombre</th><th>Mail</th><th>Rol</th><th>Estado</th><th>Último ingreso</th><th></th></tr>' + d.users.map(function(u, i){ return '<tr><td><b>' + esc(u.name || '—') + '</b></td><td>' + esc(u.email) + '</td><td><span class="pill ' + (u.role === 'admin' ? 'admin' : '') + '">' + u.role + '</span></td><td>' + (u.active ? 'Activo' : '<span class="pill off">Inactivo</span>') + '</td><td>' + fmtDate(u.lastLogin) + '</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-e="' + i + '">Editar</button> <button class="btn sm" data-p="' + i + '">Nueva contraseña</button> <button class="btn sm dng" data-x="' + i + '">Eliminar</button></td></tr>'; }).join('') + '</table>';
+    $$('[data-e]').forEach(function(b){ b.onclick = function(){ userForm(d.users[Number(b.getAttribute('data-e'))]); }; });
+    $$('[data-p]').forEach(function(b){ b.onclick = function(){ var u = d.users[Number(b.getAttribute('data-p'))]; var pw = genPass(); if (!confirm('Se genera una contraseña nueva para ' + u.email + '. La anterior deja de funcionar. ¿Continuar?')) return; api('saveUser', { user: { email: u.email, name: u.name, role: u.role, active: u.active, password: pw } }).then(function(){ showPass(u.email, pw); }).catch(function(e){ toast(em(e), true); }); }; });
+    $$('[data-x]').forEach(function(b){ b.onclick = function(){ var u = d.users[Number(b.getAttribute('data-x'))]; if (!confirm('¿Eliminar a ' + u.email + '? Pierde el acceso de inmediato.')) return; api('deleteUser', { email: u.email }).then(function(){ toast('Usuario eliminado.'); viewUsers(); }).catch(function(e){ toast(em(e), true); }); }; });
+  }).catch(function(e){ $('#uT').textContent = em(e); });
+}
+function userForm(u){
+  var isNew = !u; u = u || { email:'', name:'', role:'sales', active:true };
+  var pw = isNew ? genPass() : '';
+  modal('<h3>' + (isNew ? 'Nuevo usuario' : 'Editar usuario') + '</h3>' +
+    '<div class="f"><label>Mail corporativo</label><input type="email" id="uE" value="' + esc(u.email) + '"' + (isNew ? '' : ' disabled') + '></div>' +
+    '<div class="f"><label>Nombre (se muestra en la slide de contacto)</label><input type="text" id="uN" value="' + esc(u.name) + '" placeholder="Nombre y apellido"></div>' +
+    '<div class="row"><div class="f" style="flex:1"><label>Rol</label><select id="uR"><option value="sales"' + (u.role !== 'admin' ? ' selected' : '') + '>sales · ve la presentación</option><option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>admin · edita todo</option></select></div><div class="f"><label>Activo</label><label class="tog"><input type="checkbox" id="uA"' + (u.active ? ' checked' : '') + '><span></span></label></div></div>' +
+    (isNew ? '<div class="f"><label>Contraseña inicial</label><div class="row"><input type="text" id="uP" value="' + pw + '" style="flex:1"><button class="btn sm" id="uG">Generar</button></div></div>' : '') +
+    '<div class="err" id="uErr"></div><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="uS">Guardar</button></div>', function(box, close){
+      if (isNew) $('#uG', box).onclick = function(){ $('#uP', box).value = genPass(); };
+      $('#uS', box).onclick = function(){
+        var payload = { email: $('#uE', box).value, name: $('#uN', box).value, role: $('#uR', box).value, active: $('#uA', box).checked };
+        if (isNew) payload.password = $('#uP', box).value;
+        this.disabled = true; var btn = this;
+        api('saveUser', { user: payload }).then(function(){ close(); if (isNew) showPass(payload.email.trim().toLowerCase(), payload.password); else toast('Usuario actualizado.'); viewUsers(); }).catch(function(e){ $('#uErr', box).textContent = em(e); btn.disabled = false; });
+      };
+  });
+}
+function showPass(email, pw){
+  var url = location.href.replace(/admin\.html.*$/, '');
+  var msg = 'Acceso al Sales Deck de Glofy\n' + url + '\nUsuario: ' + email + '\nContraseña: ' + pw;
+  modal('<h3>Datos de acceso</h3><p class="hint" style="color:var(--muted);margin:0 0 12px">Copialos ahora: la contraseña no se vuelve a mostrar. Compartilos por un canal privado (Slack DM).</p><div class="code" id="cp" style="white-space:pre-wrap">' + esc(msg) + '</div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" id="cpB">Copiar</button><button class="btn pri" data-close>Listo</button></div>', function(box){
+    $('#cpB', box).onclick = function(){ navigator.clipboard.writeText(msg).then(function(){ toast('Copiado.'); }); };
+  });
+}
+
+/* ------------- tab: activity ------------- */
+var ACT = { login:'Ingreso', login_failed:'Ingreso fallido', view:'Abrió la presentación', content_saved:'Publicó cambios', user_created:'Creó usuario', user_updated:'Editó usuario', user_deleted:'Eliminó usuario', password_changed:'Cambió su contraseña', admin_reset:'Reset de admin' };
+function viewActivity(){
+  var v = $('#view'); v.innerHTML = '<div class="kpis" id="kp"></div><div class="panel"><div class="row" style="margin-bottom:10px"><input type="text" id="lf" placeholder="Filtrar por mail o acción" style="max-width:320px"></div><div class="scroll-x" id="lT">Cargando…</div></div>';
+  api('log', { limit: 1000 }).then(function(d){
+    var since = Date.now() - 30 * 864e5, views = d.log.filter(function(r){ return r.action === 'view' && r.detail === 'deck' && new Date(r.ts) > since; });
+    var people = {}; views.forEach(function(r){ people[r.email] = (people[r.email] || 0) + 1; });
+    var top = Object.keys(people).sort(function(a, b){ return people[b] - people[a]; })[0];
+    var fails = d.log.filter(function(r){ return r.action === 'login_failed' && new Date(r.ts) > Date.now() - 7 * 864e5; }).length;
+    $('#kp').innerHTML = '<div class="kpi"><b>' + views.length + '</b><span>Aperturas de la presentación · 30 días</span></div><div class="kpi"><b>' + Object.keys(people).length + '</b><span>Comerciales que la usaron · 30 días</span></div><div class="kpi"><b style="font-size:16px;padding:6px 0">' + esc(top || '—') + '</b><span>Uso más frecuente</span></div><div class="kpi"><b>' + fails + '</b><span>Ingresos fallidos · 7 días</span></div>';
+    function draw(q){ q = (q || '').toLowerCase(); var rows = d.log.filter(function(r){ return !q || (r.email + ' ' + r.action + ' ' + (ACT[r.action] || '') + ' ' + r.detail).toLowerCase().indexOf(q) >= 0; }).slice(0, 400);
+      $('#lT').innerHTML = '<table class="t"><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr>' + rows.map(function(r){ return '<tr><td style="white-space:nowrap">' + fmtDate(r.ts) + '</td><td>' + esc(r.email) + '</td><td>' + esc(ACT[r.action] || r.action) + '</td><td>' + esc(r.detail) + '</td></tr>'; }).join('') + '</table>'; }
+    draw(); $('#lf').oninput = function(){ draw(this.value); };
+  }).catch(function(e){ $('#lT').textContent = em(e); });
+}
+
+/* ------------- tab: versions ------------- */
+function viewVersions(){
+  var v = $('#view'); v.innerHTML = '<div class="panel"><h3>Versiones anteriores</h3><p class="hint">Cada vez que alguien publica, la versión previa queda guardada (últimas 40). Restaurar publica esa versión de inmediato y guarda la actual como respaldo.</p><div class="scroll-x" id="vT">Cargando…</div></div>';
+  api('versions').then(function(d){
+    if (!d.versions.length) { $('#vT').textContent = 'Todavía no hay versiones anteriores.'; return; }
+    $('#vT').innerHTML = '<table class="t"><tr><th>Publicada</th><th>Por</th><th>Nota</th><th>Tamaño</th><th></th></tr>' + d.versions.map(function(x){ return '<tr><td>' + fmtDate(x.ts) + '</td><td>' + esc(x.by) + '</td><td>' + esc(x.note) + '</td><td>' + Math.round(x.size / 1024) + ' KB</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-d="' + esc(x.id) + '">Descargar</button> <button class="btn sm" data-r="' + esc(x.id) + '">Restaurar</button></td></tr>'; }).join('') + '</table>';
+    $$('[data-d]').forEach(function(b){ b.onclick = function(){ api('version', { id: b.getAttribute('data-d') }).then(function(r){ download('glofy-deck-' + b.getAttribute('data-d') + '.json', JSON.stringify(r.content, null, 1)); }).catch(function(e){ toast(em(e), true); }); }; });
+    $$('[data-r]').forEach(function(b){ b.onclick = function(){ if (isDirty() && !confirm('Tenés cambios sin publicar que se van a perder.')) return; if (!confirm('¿Publicar esta versión anterior?')) return; api('restoreVersion', { id: b.getAttribute('data-r') }).then(function(){ toast('Versión restaurada y publicada.'); boot(); S.tab = 'versions'; }).catch(function(e){ toast(em(e), true); }); }; });
+  }).catch(function(e){ $('#vT').textContent = em(e); });
+}
+
+/* ------------- tab: account ------------- */
+function viewAccount(){
+  var v = $('#view'); v.innerHTML = '<div class="panel" style="max-width:520px"><h3>Cambiar contraseña</h3><p class="hint">Mínimo 8 caracteres.</p><div class="f"><label>Contraseña actual</label><input type="password" id="pc" autocomplete="current-password"></div><div class="f"><label>Contraseña nueva</label><input type="password" id="pn" autocomplete="new-password"></div><div class="f"><label>Repetir contraseña nueva</label><input type="password" id="pr" autocomplete="new-password"></div><div class="err" id="pe"></div><button class="btn pri" id="pg">Actualizar</button></div>';
+  $('#pg').onclick = function(){ if ($('#pn').value !== $('#pr').value) { $('#pe').textContent = 'Las contraseñas nuevas no coinciden.'; return; } api('changePassword', { current: $('#pc').value, next: $('#pn').value }).then(function(){ toast('Contraseña actualizada.'); viewAccount(); }).catch(function(e){ $('#pe').textContent = em(e); }); };
+}
+})();
+</script>
+</body>
+</html>
