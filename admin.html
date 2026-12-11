@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
 <meta name="googlebot" content="noindex,nofollow">
-<title>Glofy · Admin del Sales Deck</title>
+<title>Glofy · Panel del Sales Deck</title>
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -126,8 +126,8 @@ table.t th.num{text-align:right}
 <div id="login">
   <form class="lg" id="lgForm">
     <img src="assets/logo-white.svg" alt="Glofy">
-    <h1>Admin del Sales Deck</h1>
-    <p>Edición de contenidos, tarifas y accesos. Solo para usuarios con rol admin.</p>
+    <h1>Panel del Sales Deck</h1>
+    <p>Links para clientes, contenidos, tarifas y accesos. Ingresá con tu usuario del Sales Deck.</p>
     <div class="f"><label for="lgEmail">Mail corporativo</label><input id="lgEmail" type="email" autocomplete="username" required></div>
     <div class="f"><label for="lgPass">Contraseña</label><input id="lgPass" type="password" autocomplete="current-password" required></div>
     <button class="btn pri" style="width:100%;justify-content:center;padding:12px" id="lgBtn">Ingresar</button>
@@ -139,12 +139,13 @@ table.t th.num{text-align:right}
   <aside>
     <img src="assets/logo-white.svg" alt="Glofy">
     <div class="sub">Sales Deck · Admin</div>
-    <button class="nav" data-tab="slides">Slides</button>
-    <button class="nav" data-tab="pricing">Tarifas</button>
-    <button class="nav" data-tab="general">General</button>
-    <button class="nav" data-tab="users">Usuarios</button>
-    <button class="nav" data-tab="activity">Actividad</button>
-    <button class="nav" data-tab="versions">Versiones</button>
+    <button class="nav" data-tab="share">Compartir con clientes</button>
+    <button class="nav adm" data-tab="slides">Slides</button>
+    <button class="nav adm" data-tab="pricing">Tarifas</button>
+    <button class="nav adm" data-tab="general">General</button>
+    <button class="nav adm" data-tab="users">Usuarios</button>
+    <button class="nav adm" data-tab="activity">Actividad</button>
+    <button class="nav adm" data-tab="versions">Versiones</button>
     <button class="nav" data-tab="account">Mi cuenta</button>
     <div class="me" id="me"></div>
   </aside>
@@ -169,7 +170,7 @@ var API = (window.GLOFY_DECK && window.GLOFY_DECK.API_URL) || '';
 var TOKEN_KEY = 'glofy_deck_session';
 var S = { token:null, user:null, content:null, original:'', meta:{}, tab:'slides', openSlide:null, pvLang:'es' };
 
-var ERR = { invalid_credentials:'Mail o contraseña incorrectos.', locked:'Demasiados intentos. Esperá 15 minutos.', forbidden:'Tu usuario no tiene permisos de admin.', session_expired:'La sesión venció. Volvé a ingresar.', unauthorized:'Tu acceso no está activo.', network:'Error de conexión.', invalid_email:'Mail inválido.', domain_not_allowed:'Solo se permiten mails @glofy.co o @glofystaffing.com.', weak_password:'La contraseña debe tener al menos 8 caracteres.', password_required:'Para un usuario nuevo hace falta contraseña.', cannot_demote_self:'No podés quitarte el rol admin ni desactivarte.', cannot_delete_self:'No podés eliminar tu propio usuario.', invalid_content:'El contenido no tiene el formato esperado.', content_too_large:'El contenido supera el tamaño permitido.', not_found:'No encontrado.', config:'Falta configurar API_URL en config.js.', server_error:'Error inesperado del servidor.' };
+var ERR = { invalid_credentials:'Mail o contraseña incorrectos.', locked:'Demasiados intentos. Esperá 15 minutos.', forbidden:'Tu usuario no tiene permisos de admin.', session_expired:'La sesión venció. Volvé a ingresar.', unauthorized:'Tu acceso no está activo.', network:'Error de conexión.', invalid_email:'Mail inválido.', domain_not_allowed:'Solo se permiten mails @glofy.co o @glofystaffing.com.', weak_password:'La contraseña debe tener al menos 8 caracteres.', password_required:'Para un usuario nuevo hace falta contraseña.', cannot_demote_self:'No podés quitarte el rol admin ni desactivarte.', cannot_delete_self:'No podés eliminar tu propio usuario.', invalid_content:'El contenido no tiene el formato esperado.', content_too_large:'El contenido supera el tamaño permitido.', not_found:'No encontrado.', config:'Falta configurar API_URL en config.js.', server_error:'Error inesperado del servidor.', client_required:'Indicá el nombre del cliente o la empresa.', slides_required:'Elegí al menos una slide.', unknown_action:'El backend no tiene esta función: actualizá Code.gs y creá una nueva versión de la implementación.' };
 function em(e){ return ERR[e && e.message] || ERR.server_error; }
 
 function api(action, payload){
@@ -187,13 +188,12 @@ function fmtDate(iso){ if (!iso) return '—'; var d = new Date(iso); if (isNaN(
 function tx(v){ return v && typeof v === 'object' ? (v.es || v.en || '') : (v || ''); }
 
 /* ------------- session ------------- */
-(function(){ try { var s = JSON.parse(localStorage.getItem(TOKEN_KEY) || 'null'); if (s && s.expiresAt > Date.now() && s.user && s.user.role === 'admin') { S.token = s.token; S.user = s.user; boot(); return; } } catch(e){} showLogin(); })();
+(function(){ try { var s = JSON.parse(localStorage.getItem(TOKEN_KEY) || 'null'); if (s && s.expiresAt > Date.now() && s.user) { S.token = s.token; S.user = s.user; boot(); return; } } catch(e){} showLogin(); })();
 function showLogin(msg){ $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); $('#lgErr').textContent = msg || ''; }
 function relogin(){ try { localStorage.removeItem(TOKEN_KEY); } catch(e){} S.token = null; showLogin(ERR.session_expired); }
 $('#lgForm').addEventListener('submit', function(e){
   e.preventDefault(); $('#lgBtn').disabled = true; $('#lgErr').textContent = '';
   api('login', { email: $('#lgEmail').value, password: $('#lgPass').value }).then(function(d){
-    if (d.user.role !== 'admin') { api('logout', { token: d.token }); throw new Error('forbidden'); }
     S.token = d.token; S.user = d.user;
     try { localStorage.setItem(TOKEN_KEY, JSON.stringify({ token: d.token, expiresAt: d.expiresAt, user: d.user })); } catch(e){}
     $('#lgPass').value = ''; boot();
@@ -202,6 +202,10 @@ $('#lgForm').addEventListener('submit', function(e){
 
 function boot(){
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+  var isAdm = S.user.role === 'admin';
+  $$('aside .nav.adm').forEach(function(b){ b.classList.toggle('hidden', !isAdm); });
+  ['#saveBtn','#discardBtn','#dirty','#savedInfo'].forEach(function(q){ $(q).style.display = isAdm ? '' : 'none'; });
+  if (!isAdm || location.hash === '#share') S.tab = 'share';
   $('#me').innerHTML = '<b>' + esc(S.user.name || S.user.email) + '</b>' + esc(S.user.email) + '<br><a href="#" id="outBtn">Cerrar sesión</a>';
   $('#outBtn').addEventListener('click', function(e){ e.preventDefault(); if (isDirty() && !confirm('Hay cambios sin publicar. ¿Salir igual?')) return; api('logout').catch(function(){}); relogin(); $('#lgErr').textContent = ''; });
   $('#view').innerHTML = '<div class="panel">Cargando contenido…</div>';
@@ -211,11 +215,11 @@ function boot(){
   }).catch(function(err){ $('#view').innerHTML = '<div class="panel">' + esc(em(err)) + '</div>'; });
 }
 $$('aside .nav').forEach(function(b){ b.addEventListener('click', function(){ go(b.getAttribute('data-tab')); }); });
-var TITLES = { slides:'Slides de la presentación', pricing:'Tarifas y calculadora', general:'Configuración general', users:'Usuarios y accesos', activity:'Actividad', versions:'Versiones publicadas', account:'Mi cuenta' };
+var TITLES = { share:'Compartir con clientes', slides:'Slides de la presentación', pricing:'Tarifas y calculadora', general:'Configuración general', users:'Usuarios y accesos', activity:'Actividad', versions:'Versiones publicadas', account:'Mi cuenta' };
 function go(tab){
   S.tab = tab; $$('aside .nav').forEach(function(b){ b.classList.toggle('cur', b.getAttribute('data-tab') === tab); });
   $('#tabTitle').textContent = TITLES[tab]; window.scrollTo(0, 0);
-  ({ slides: viewSlides, pricing: viewPricing, general: viewGeneral, users: viewUsers, activity: viewActivity, versions: viewVersions, account: viewAccount })[tab]();
+  ({ share: viewShare, slides: viewSlides, pricing: viewPricing, general: viewGeneral, users: viewUsers, activity: viewActivity, versions: viewVersions, account: viewAccount })[tab]();
 }
 
 /* ------------- dirty / save ------------- */
@@ -253,7 +257,7 @@ function modal(html, onMount){
 }
 
 /* ------------- generic form ------------- */
-var LABELS = { title:'Título', titleAccent:'Título · parte destacada', eyebrow:'Antetítulo', subtitle:'Bajada', paragraphs:'Párrafos', lead:'Frase principal', pillars:'Pilares (chips)', image:'Imagen', roles:'Perfiles', rolesTitle:'Título de perfiles', service:'Servicio', tagline:'Tagline', columns:'Columnas', items:'Ítems', text:'Texto', regions:'Regiones', countries:'Países', name:'Nombre', x:'Mapa · X (0–1039)', y:'Mapa · Y (0–529)', labelPos:'Posición de la etiqueta', hub:'Hub de talento', label:'Etiqueta', stats:'Indicadores', value:'Valor (el número se anima)', clientsTitle:'Título · clientes', clientsImage:'Imagen de logos de clientes', techTitle:'Título · tecnologías', technologies:'Tecnologías', rating:'Calificación', ratingLabel:'Texto junto a la calificación', source:'Fuente', highlights:'Reseñas destacadas', score:'Puntaje', project:'Proyecto', link:'Link', intro:'Introducción', badges:'Sellos (texto)', cards:'Tarjetas', footnote:'Nota al pie', badgeImages:'Imágenes de sellos', fromLabel:'Texto “Desde”', perMonth:'Texto “por mes”', note:'Nota', defaultRole:'Puesto inicial', defaultSeniority:'Seniority inicial', defaultLanguage:'Idioma inicial', defaultCurrency:'Moneda inicial', pre:'Texto previo', accent:'Texto destacado', thanks:'Agradecimiento', contactTitle:'Título del contacto', steps:'Próximos pasos', website:'Sitio web', badge:'Sello', confidential:'Leyenda de confidencialidad (header)', footer:'Pie', brand:'Marca', planName:'Nombre del plan', priceLabel:'Etiqueta del precio', allIn:'Texto “todo incluido”', includesTitle:'Título de lo incluido', includes:'La tarifa incluye', savingsLabel:'Título de ahorro', savingsNote:'Texto de ahorro', localRefLabel:'Etiqueta referencia local', disclaimer:'Disclaimer', labels:'Etiquetas de la calculadora', role:'Puesto', seniority:'Seniority', language:'Idioma', currency:'Moneda', ssr:'Semi-Senior', sr:'Senior', es:'Español', bi:'Bilingüe', matrix:'Título de la tabla de combinaciones', onRequest:'Texto “a consultar”' };
+var LABELS = { steps:'Pasos', tag:'Etiqueta', benefits:'Beneficios', glofyTitle:'Título · Glofy gestiona', glofyItems:'Ítems · Glofy gestiona', clientTitle:'Título · el cliente dirige', clientItems:'Ítems · el cliente dirige', groups:'Bloques', chips:'Chips', source:'Fuente de perfiles (profiles.json)', liveLabel:'Texto “en vivo”', allLabel:'Texto “Todos”', openHint:'Ayuda', highlightsTitle:'Título de fortalezas', videoLabel:'Texto del botón de video', backLabel:'Texto “volver”', emptyLabel:'Texto sin perfiles', title:'Título', titleAccent:'Título · parte destacada', eyebrow:'Antetítulo', subtitle:'Bajada', paragraphs:'Párrafos', lead:'Frase principal', pillars:'Pilares (chips)', image:'Imagen', roles:'Perfiles', rolesTitle:'Título de perfiles', service:'Servicio', tagline:'Tagline', columns:'Columnas', items:'Ítems', text:'Texto', regions:'Regiones', countries:'Países', name:'Nombre', x:'Mapa · X (0–1039)', y:'Mapa · Y (0–529)', labelPos:'Posición de la etiqueta', hub:'Hub de talento', label:'Etiqueta', stats:'Indicadores', value:'Valor (el número se anima)', clientsTitle:'Título · clientes', clientsImage:'Imagen de logos de clientes', techTitle:'Título · tecnologías', technologies:'Tecnologías', rating:'Calificación', ratingLabel:'Texto junto a la calificación', source:'Fuente', highlights:'Reseñas destacadas', score:'Puntaje', project:'Proyecto', link:'Link', intro:'Introducción', badges:'Sellos (texto)', cards:'Tarjetas', footnote:'Nota al pie', badgeImages:'Imágenes de sellos', fromLabel:'Texto “Desde”', perMonth:'Texto “por mes”', note:'Nota', defaultRole:'Puesto inicial', defaultSeniority:'Seniority inicial', defaultLanguage:'Idioma inicial', defaultCurrency:'Moneda inicial', pre:'Texto previo', accent:'Texto destacado', thanks:'Agradecimiento', contactTitle:'Título del contacto', steps:'Próximos pasos', website:'Sitio web', badge:'Sello', confidential:'Leyenda de confidencialidad (header)', footer:'Pie', brand:'Marca', planName:'Nombre del plan', priceLabel:'Etiqueta del precio', allIn:'Texto “todo incluido”', includesTitle:'Título de lo incluido', includes:'La tarifa incluye', savingsLabel:'Título de ahorro', savingsNote:'Texto de ahorro', localRefLabel:'Etiqueta referencia local', disclaimer:'Disclaimer', labels:'Etiquetas de la calculadora', role:'Puesto', seniority:'Seniority', language:'Idioma', currency:'Moneda', ssr:'Semi-Senior', sr:'Senior', es:'Español', bi:'Bilingüe', matrix:'Título de la tabla de combinaciones', onRequest:'Texto “a consultar”' };
 var ENUMS = { labelPos:['right','left','top','bottom'], defaultSeniority:['ssr','sr'], defaultLanguage:['es','bi'], defaultCurrency:['usd','eur'] };
 var ASSETS = ['assets/hero-1.jpg','assets/hero-2.jpg','assets/office-dark.jpg','assets/talent-headset.jpg','assets/team-laptop.jpg','assets/team-group.jpg','assets/clutch-reviews.jpg','assets/clients.png','assets/badge-dpf.png','assets/badge-gdpr.png','assets/globe.png','assets/grp-high.jpg','assets/grp-enterprise.jpg','assets/grp-core.jpg','assets/grp-nodev.jpg'];
 function isI18n(v){ if (!v || typeof v !== 'object' || Array.isArray(v)) return false; var k = Object.keys(v); return k.length > 0 && k.every(function(x){ return (x === 'en' || x === 'es') && typeof v[x] === 'string'; }); }
@@ -350,8 +354,75 @@ function pushPreview(build){
   pvFrame.contentWindow.postMessage({ type:'glofy-preview', content: clone(S.content), user: S.user, lang: S.pvLang, slideId: pvSlide, build: build == null ? 0 : build }, location.origin);
 }
 
+/* ------------- tab: share (comerciales y admins) ------------- */
+var PRICING_TYPES = { pricingGroups:1, pricingCalculator:1 };
+function shareUrl(id){ return location.href.replace(/admin\.html.*$/, '').replace(/#.*$/, '') + '?s=' + id; }
+function viewShare(){
+  var pub = JSON.parse(S.original || '{}'); var slides = (pub.slides || []).filter(function(x){ return x.enabled !== false; });
+  var talent = slides.filter(function(x){ return x.type === 'talentProfiles'; })[0];
+  var v = $('#view');
+  v.innerHTML = '<div class="panel"><h3>Nuevo link para un cliente</h3><p class="hint">Elegí qué slides ve el cliente después de la reunión. El link es único, no pide login y vence en la fecha que elijas. Muestra siempre la versión publicada de cada slide y te deja como contacto.</p>' +
+    '<div class="row" style="align-items:flex-end"><div class="f" style="flex:2;min-width:220px"><label>Cliente / empresa</label><input type="text" id="shC" placeholder="Ej.: Acme Corp"></div>' +
+    '<div class="f" style="flex:2;min-width:220px"><label>Nota interna (opcional)</label><input type="text" id="shN" placeholder="Ej.: follow-up reunión 11/12"></div>' +
+    '<div class="f"><label>Idioma</label><select id="shL"><option value="en">English</option><option value="es">Español</option></select></div>' +
+    '<div class="f"><label>Vence en</label><select id="shD"><option value="7">7 días</option><option value="15">15 días</option><option value="30" selected>30 días</option><option value="60">60 días</option><option value="90">90 días</option></select></div></div>' +
+    '<div class="row" style="justify-content:space-between;margin:6px 0 10px"><span class="lbl">Slides a compartir</span><div class="row"><button class="btn sm" data-q="all">Todas</button><button class="btn sm" data-q="np">Todas sin tarifas</button><button class="btn sm" data-q="none">Ninguna</button></div></div>' +
+    '<div id="shS" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px"></div>' +
+    (talent ? '<div id="shPw" class="hidden" style="margin-top:16px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="lbl">Perfiles a mostrar (en vivo desde Recruiting)</span><small style="color:var(--muted)">Sin selección se muestran todos los perfiles visibles</small></div><div id="shP" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px">Cargando perfiles…</div></div>' : '') +
+    '<div class="err" id="shE"></div><button class="btn pri" id="shG">Generar link</button></div>' +
+    '<div class="panel"><h3>Links generados</h3><p class="hint">' + (S.user.role === 'admin' ? 'Como admin ves los links de todo el equipo.' : 'Tus links. Podés extenderlos o desactivarlos cuando quieras.') + '</p><div class="scroll-x" id="shT">Cargando…</div></div>';
+  $('#shS').innerHTML = slides.map(function(x, i){ return '<label class="sl" style="display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer"><input type="checkbox" value="' + esc(x.id) + '" data-t="' + esc(x.type) + '"><span class="n" style="width:24px;height:24px;border-radius:7px;background:#2f2f2f;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:var(--lime);flex:none">' + (i + 1) + '</span><span style="flex:1;min-width:0"><b style="display:block;font-size:13.5px">' + esc(tx(x.chapter)) + '</b><span style="font-size:11.5px;color:var(--muted)">' + esc(TYPE_NAMES[x.type] || x.type) + '</span></span>' + (PRICING_TYPES[x.type] ? '<span class="pill" style="background:#4a3b12;color:#ffd166">Tarifas</span>' : '') + '</label>'; }).join('');
+  var boxes = $$('#shS input');
+  function syncP(){ var on = boxes.some(function(b){ return b.checked && b.getAttribute('data-t') === 'talentProfiles'; }); if ($('#shPw')) $('#shPw').classList.toggle('hidden', !on); }
+  boxes.forEach(function(b){ b.onchange = syncP; });
+  $$('[data-q]').forEach(function(q){ q.onclick = function(){ var m = q.getAttribute('data-q'); boxes.forEach(function(b){ b.checked = m === 'all' || (m === 'np' && !PRICING_TYPES[b.getAttribute('data-t')]); }); syncP(); }; });
+  if (talent && talent.data && talent.data.source) {
+    fetch(talent.data.source + '?v=' + Date.now(), { cache:'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+      var base = talent.data.source.replace(/[^\/]*$/, '');
+      var cats = {}; (d.categories || []).forEach(function(c){ cats[c.id] = tx(c.name); });
+      $('#shP').innerHTML = (d.profiles || []).filter(function(p){ return p.visible !== false; }).map(function(p){ var im = /^https?:/.test(p.photo || '') ? p.photo : base + String(p.photo || '').replace(/^\.?\//, '');
+        return '<label class="sl" style="display:flex;gap:10px;align-items:center;padding:8px 10px;cursor:pointer"><input type="checkbox" value="' + esc(p.id) + '"><img src="' + esc(im) + '" alt="" style="width:38px;height:38px;border-radius:10px;object-fit:cover;flex:none"><span style="min-width:0"><b style="display:block;font-size:13px">' + esc(p.firstName) + ' ' + esc(p.lastInitial) + '.</b><span style="font-size:11.5px;color:var(--muted)">' + esc(cats[p.category] || '') + ' · ' + esc(tx(p.role)) + '</span></span></label>'; }).join('') || 'No hay perfiles visibles en este momento.';
+    }).catch(function(){ $('#shP').textContent = 'No se pudieron cargar los perfiles. El link mostrará todos los visibles.'; });
+  }
+  $('#shG').onclick = function(){
+    var btn = this; $('#shE').textContent = '';
+    var sel = boxes.filter(function(b){ return b.checked; }).map(function(b){ return b.value; });
+    var prof = $$('#shP input').filter(function(b){ return b.checked; }).map(function(b){ return b.value; });
+    btn.disabled = true; btn.textContent = 'Generando…';
+    api('createShare', { client: $('#shC').value, note: $('#shN').value, lang: $('#shL').value, days: Number($('#shD').value), slides: sel, profiles: prof }).then(function(d){
+      showShare(d.share); loadShares();
+    }).catch(function(e){ $('#shE').textContent = em(e); }).then(function(){ btn.disabled = false; btn.textContent = 'Generar link'; });
+  };
+  loadShares();
+}
+function showShare(x){
+  var url = shareUrl(x.id);
+  var msgs = { en: 'Hi! As promised, here is the Glofy presentation we reviewed in our meeting:\n' + url + '\nThe link is available until ' + new Date(x.expires).toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' }) + '. Happy to answer any questions.', es: '¡Hola! Como quedamos, le comparto la presentación de Glofy que revisamos en la reunión:\n' + url + '\nEl link está disponible hasta el ' + new Date(x.expires).toLocaleDateString('es-AR', { day:'numeric', month:'long', year:'numeric' }) + '. Quedo a disposición para cualquier consulta.' };
+  var msg = msgs[x.lang] || msgs.en;
+  modal('<h3>Link listo para ' + esc(x.client) + '</h3><div class="code" style="word-break:break-all">' + esc(url) + '</div><div class="f" style="margin-top:14px"><label>Mensaje sugerido (' + x.lang.toUpperCase() + ')</label><textarea id="shM" rows="5">' + esc(msg) + '</textarea></div><div class="row" style="justify-content:flex-end;margin-top:10px"><a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener">Abrir ↗</a><button class="btn" id="cpL">Copiar link</button><button class="btn" id="cpM">Copiar mensaje</button><button class="btn pri" data-close>Listo</button></div>', function(box){
+    $('#cpL', box).onclick = function(){ navigator.clipboard.writeText(url).then(function(){ toast('Link copiado.'); }); };
+    $('#cpM', box).onclick = function(){ navigator.clipboard.writeText($('#shM', box).value).then(function(){ toast('Mensaje copiado.'); }); };
+  });
+}
+function loadShares(){
+  api('shares').then(function(d){
+    var host = $('#shT'); if (!host) return;
+    if (!d.shares.length) { host.textContent = 'Todavía no hay links generados.'; return; }
+    var adm = S.user.role === 'admin', now = Date.now();
+    host.innerHTML = '<table class="t"><tr><th>Cliente</th>' + (adm ? '<th>Comercial</th>' : '') + '<th>Slides</th><th>Idioma</th><th>Creado</th><th>Vence</th><th>Vistas</th><th>Última vista</th><th>Estado</th><th></th></tr>' + d.shares.map(function(x, i){
+      var exp = x.expires && new Date(x.expires).getTime() < now;
+      var st = !x.active ? '<span class="pill off">Desactivado</span>' : exp ? '<span class="pill off">Vencido</span>' : '<span class="pill admin">Activo</span>';
+      return '<tr><td><b>' + esc(x.client) + '</b>' + (x.note ? '<br><small style="color:var(--muted)">' + esc(x.note) + '</small>' : '') + '</td>' + (adm ? '<td>' + esc(x.by) + '</td>' : '') + '<td>' + x.slides.length + (x.profiles.length ? ' · ' + x.profiles.length + ' perfiles' : '') + '</td><td>' + x.lang.toUpperCase() + '</td><td style="white-space:nowrap">' + fmtDate(x.created) + '</td><td style="white-space:nowrap">' + fmtDate(x.expires) + '</td><td>' + x.views + '</td><td style="white-space:nowrap">' + fmtDate(x.lastView) + '</td><td>' + st + '</td>' +
+        '<td style="text-align:right;white-space:nowrap"><button class="btn sm" data-c="' + i + '">Copiar</button> <button class="btn sm" data-x="' + i + '">+30 días</button> <button class="btn sm' + (x.active ? ' dng' : '') + '" data-a="' + i + '">' + (x.active ? 'Desactivar' : 'Activar') + '</button></td></tr>';
+    }).join('') + '</table>';
+    $$('#shT [data-c]').forEach(function(b){ b.onclick = function(){ showShare(d.shares[Number(b.getAttribute('data-c'))]); }; });
+    $$('#shT [data-x]').forEach(function(b){ b.onclick = function(){ var x = d.shares[Number(b.getAttribute('data-x'))]; api('updateShare', { id: x.id, days: 30 }).then(function(){ toast('Vence en 30 días desde hoy.'); loadShares(); }).catch(function(e){ toast(em(e), true); }); }; });
+    $$('#shT [data-a]').forEach(function(b){ b.onclick = function(){ var x = d.shares[Number(b.getAttribute('data-a'))]; if (x.active && !confirm('El cliente deja de ver la presentación de inmediato. ¿Desactivar?')) return; api('updateShare', { id: x.id, active: !x.active }).then(function(){ loadShares(); }).catch(function(e){ toast(em(e), true); }); }; });
+  }).catch(function(e){ var h = $('#shT'); if (h) h.textContent = em(e); });
+}
+
 /* ------------- tab: slides ------------- */
-var TYPE_NAMES = { cover:'Portada', about:'Sobre nosotros', solutions:'Soluciones', advantages:'Beneficios Glofy', latam:'Ventajas LATAM', markets:'Mercados (mapa)', stats:'Estadísticas y clientes', clutch:'Clutch', privacy:'Protección de datos', pricingGroups:'Tarifas por grupo', pricingCalculator:'Calculadora de tarifas', closing:'Cierre y contacto' };
+var TYPE_NAMES = { cover:'Portada', about:'Sobre nosotros', solutions:'Soluciones', advantages:'Beneficios Glofy', latam:'Ventajas LATAM', markets:'Mercados (mapa)', stats:'Estadísticas y clientes', clutch:'Clutch', privacy:'Protección de datos', pricingGroups:'Tarifas por grupo', pricingCalculator:'Calculadora de tarifas', closing:'Cierre y contacto', process:'Cómo funciona (proceso)', staffing:'Modelo de servicio', terms:'Condiciones comerciales', talentProfiles:'Perfiles en vivo (Recruiting)' };
 function viewSlides(){
   var v = $('#view');
   v.innerHTML = '<div class="split"><div><div class="panel" style="padding:14px 18px"><p class="hint" style="margin:0">Activá/desactivá slides, cambiá el orden y editá los textos en inglés y español. La vista previa muestra el borrador; los comerciales lo ven recién al <b>publicar</b>.</p></div><div class="sl-list" id="slList"></div></div>' + previewHTML() + '</div>';
@@ -484,7 +555,7 @@ function showPass(email, pw){
 }
 
 /* ------------- tab: activity ------------- */
-var ACT = { login:'Ingreso', login_failed:'Ingreso fallido', view:'Abrió la presentación', content_saved:'Publicó cambios', user_created:'Creó usuario', user_updated:'Editó usuario', user_deleted:'Eliminó usuario', password_changed:'Cambió su contraseña', admin_reset:'Reset de admin' };
+var ACT = { share_created:'Generó link para cliente', share_updated:'Editó link de cliente', share_view:'Cliente abrió su link', content_migrated:'Migración de contenido', login:'Ingreso', login_failed:'Ingreso fallido', view:'Abrió la presentación', content_saved:'Publicó cambios', user_created:'Creó usuario', user_updated:'Editó usuario', user_deleted:'Eliminó usuario', password_changed:'Cambió su contraseña', admin_reset:'Reset de admin' };
 function viewActivity(){
   var v = $('#view'); v.innerHTML = '<div class="kpis" id="kp"></div><div class="panel"><div class="row" style="margin-bottom:10px"><input type="text" id="lf" placeholder="Filtrar por mail o acción" style="max-width:320px"></div><div class="scroll-x" id="lT">Cargando…</div></div>';
   api('log', { limit: 1000 }).then(function(d){
