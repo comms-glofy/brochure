@@ -166,6 +166,8 @@ table.t th.num{text-align:right}
 <script>
 (function(){
 'use strict';
+// Un link de cliente abierto sobre el panel (p. ej. .../admin?s=…) se redirige a la presentación.
+if (/[?&]s=[A-Za-z0-9]{16,}/.test(location.search)) { location.replace(location.pathname.replace(/[^\/]*$/, '') + location.search); return; }
 var API = (window.GLOFY_DECK && window.GLOFY_DECK.API_URL) || '';
 var TOKEN_KEY = 'glofy_deck_session';
 var S = { token:null, user:null, content:null, original:'', meta:{}, tab:'slides', openSlide:null, pvLang:'es' };
@@ -356,7 +358,7 @@ function pushPreview(build){
 
 /* ------------- tab: share (comerciales y admins) ------------- */
 var PRICING_TYPES = { pricingGroups:1, pricingCalculator:1 };
-function shareUrl(id){ return location.href.replace(/admin\.html.*$/, '').replace(/#.*$/, '') + '?s=' + id; }
+function shareUrl(id){ return location.origin + location.pathname.replace(/[^\/]*$/, '') + '?s=' + id; }
 function viewShare(){
   var pub = JSON.parse(S.original || '{}'); var slides = (pub.slides || []).filter(function(x){ return x.enabled !== false; });
   var talent = slides.filter(function(x){ return x.type === 'talentProfiles'; })[0];
@@ -547,7 +549,7 @@ function userForm(u){
   });
 }
 function showPass(email, pw){
-  var url = location.href.replace(/admin\.html.*$/, '');
+  var url = location.origin + location.pathname.replace(/[^\/]*$/, '');
   var msg = 'Acceso al Sales Deck de Glofy\n' + url + '\nUsuario: ' + email + '\nContraseña: ' + pw;
   modal('<h3>Datos de acceso</h3><p class="hint" style="color:var(--muted);margin:0 0 12px">Copialos ahora: la contraseña no se vuelve a mostrar. Compartilos por un canal privado (Slack DM).</p><div class="code" id="cp" style="white-space:pre-wrap">' + esc(msg) + '</div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" id="cpB">Copiar</button><button class="btn pri" data-close>Listo</button></div>', function(box){
     $('#cpB', box).onclick = function(){ navigator.clipboard.writeText(msg).then(function(){ toast('Copiado.'); }); };
