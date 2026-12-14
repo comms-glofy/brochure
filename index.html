@@ -1100,13 +1100,16 @@ R.privacy = { render: function(s){ var x = s.data;
     '<div class="pv-cards">' + (x.cards || []).map(function(c, i){ return '<div class="pv-c card" data-b="' + (i + 1) + '"><h3>' + T(c.title) + '</h3><p>' + T(c.text) + '</p></div>'; }).join('') + '</div>' +
     '<div class="pv-foot" data-in style="--d:.4s">' + T(x.footnote) + '</div>';
 }, builds: function(s){ return (s.data.cards || []).length; } };
+/* Composición gráfica por grupo (sin fotos): si el contenido todavía apunta a una foto vieja, usa la composición del grupo. */
+var GRP_ART = { high:1, enterprise:1, core:1, nodev:1, bd:1, erpcrm:1 };
+function grpArt(g){ var im = String(g.image || ''); if (/\.svg$/i.test(im)) return im; return GRP_ART[g.id] ? 'assets/grp-' + g.id + '.svg' : im; }
 function hasRates(){ return allRoles().some(function(o){ return o.r.rates && o.r.rates.usd; }); }
 function hasCalc(){ return (CONTENT.slides || []).some(function(s){ return s.type === 'pricingCalculator' && s.enabled !== false; }); }
 R.pricingGroups = { render: function(s){ var x = s.data; var pr = CONTENT.pricing; var rt = hasRates(), link = rt && hasCalc();
   return '<div class="pg-t"><div class="kicker" data-in>' + T(x.eyebrow) + '</div><div data-in style="--d:.1s">' + title(x.title, x.titleAccent, 'sm') + '</div></div>' +
     (rt ? '<div class="pg-cur" data-in style="--d:.2s">' + curSeg() + '</div>' : '') +
     '<div class="pg-grid">' + (pr.groups || []).map(function(g, i){
-      return '<div class="pg-c' + (rt ? '' : ' norate') + (link ? '' : ' nolink') + '" data-in ' + d(i, .2, .07) + ' data-g="' + esc(g.id) + '"><div class="pg-art"><img src="' + src(g.image) + '" alt=""></div><div class="pg-in"><h3>' + T(g.name) + '</h3><div class="r">' + (g.roles || []).map(function(r){ return esc(r.name); }).join(' · ') + '</div>' +
+      return '<div class="pg-c' + (rt ? '' : ' norate') + (link ? '' : ' nolink') + '" data-in ' + d(i, .2, .07) + ' data-g="' + esc(g.id) + '"><div class="pg-art"><img src="' + src(grpArt(g)) + '" alt=""></div><div class="pg-in"><h3>' + T(g.name) + '</h3><div class="r">' + (g.roles || []).map(function(r){ return esc(r.name); }).join(' · ') + '</div>' +
         (rt ? '<div class="fr"><small>' + T(x.fromLabel) + '</small><b data-gmin="' + esc(g.id) + '">' + money(groupMin(g, P.cur), P.cur) + '</b><span>' + T(x.perMonth) + '</span></div>' : '') + (link ? '<span class="go">' + ARROW + '</span>' : '') + '</div></div>';
     }).join('') + '</div>' + (rt ? '<p class="pg-note" data-in style="--d:.5s">' + T(x.note) + '</p>' : '');
 }, mount: function(el){
