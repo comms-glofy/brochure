@@ -492,7 +492,137 @@ img{display:block}
 #rot{display:none;position:fixed;inset:0;z-index:200;background:#181818;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:30px}
 #rot img{height:28px}
 #rot b{font-size:18px}#rot span{font-size:14px;color:var(--muted)}
-@media (orientation:portrait) and (max-width:820px){body.in-deck #rot{display:flex}}
+/* ================= MOBILE: lectura vertical ================= */
+#mbTip{display:none}
+html.m,html.m body{overflow:auto;height:auto;background:var(--dark)}
+html.m #viewport{position:static;display:block}
+html.m #stage{width:100%;height:auto;transform:none!important;overflow:visible;background:var(--dark)}
+html.m .hdr{position:sticky;top:0;left:0;right:0;padding:12px 16px;background:rgba(24,24,24,.95);backdrop-filter:blur(8px);border-bottom:1px solid #333;z-index:60;pointer-events:auto;gap:10px}
+html.m .hdr-l{gap:10px;min-width:0}
+html.m .hdr-l img{height:20px}
+html.m .hdr-l .tag{font-size:9.5px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+html.m .hdr-r{gap:8px}
+html.m #hdrChap,html.m #hdrNum,html.m #fsBtn{display:none}
+html.m .share-chip{padding:5px 10px;font-size:11px;max-width:40vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+html.m .share-chip .sc-l{display:none}
+html.m .menu{position:fixed;right:12px;top:58px}
+html.m .tl,html.m .navs,html.m .bhint,html.m #overview{display:none!important}
+html.m #mbTip{display:flex;align-items:center;gap:12px;margin:12px 16px 0;padding:11px 14px;border-radius:14px;background:#2b2f1b;border:1px solid rgba(206,255,0,.35);color:#e9f5b8;font-size:12.5px;line-height:1.45}
+html.m #mbTip svg{width:22px;height:22px;flex:none;color:var(--lime)}
+html.m #mbTip button{margin-left:auto;background:none;border:none;color:#cfcfcf;font-size:18px;cursor:pointer;padding:0 4px}
+html.m #mbTip.off{display:none}
+html.m .scene{position:relative;inset:auto;opacity:1;visibility:visible;transition:none;padding:46px 20px 46px;overflow:hidden;display:flex;flex-direction:column;border-bottom:1px solid #2c2c2c}
+html.m :is(#s-cover .cv-l,.la-t){order:-1}
+html.m .la-t{margin:0 0 20px}
+html.m .cv-art{margin-top:26px}
+html.m .scene.light{border-bottom-color:#d0d0d0}
+html.m [data-in],html.m [data-b]{opacity:1!important;transform:none!important;transition:none!important}
+/* contenedores absolutos → flujo normal */
+html.m :is(.cv-l,.cv-ph,.cv-art,.ab-l,.ab-ph,.so-l,.ad-t,.ad-cols,.la-card,.la-ph,.la-t,.mk-t,.mk-map,.mk-regs,.st-t,.st-grid,.st-low,.cl-l,.cl-img,.pv-t,.pv-imgs,.pv-cards,.pv-foot,.pg-t,.pg-cur,.pg-grid,.pg-note,.pc-t,.pc-ctrl,.pc-price,.pc-right,.pc-disc,.cs-c,.cs-card,.pr-t,.pr-steps,.sf-t,.sf-grid,.sf-split,.tm-t,.tm-chips,.tm-cols,.tp-t,.tp-live,.tp-cats,.tp-grid,.tp-pg,.tp-hint,.tp-msg){position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:auto!important;height:auto!important;max-width:100%;margin-top:22px}
+html.m :is(.cv-l,.ab-l,.so-l,.ad-t,.la-t,.mk-t,.st-t,.cl-l,.pv-t,.pg-t,.pc-t,.cs-c,.pr-t,.sf-t,.tm-t,.tp-t){margin-top:0}
+/* decorativos */
+html.m :is(.cv-bg,.cv-map,.cv-net,.cv-frame,.ab-shade,.ab-frame,.ab-bg,.ab-glow,.la-band,.cs-globe,.pr-line,.so-ph,.ad-ph,.mk-map .pt-l,.mk-map .hub-l){display:none!important}
+/* tipografía */
+html.m .ttl{font-size:31px;letter-spacing:-.8px;line-height:1.12}
+html.m .ttl.sm,html.m .pc-t .ttl,html.m .pr-t .ttl,html.m .tp-t .ttl,html.m .sf-t .ttl{font-size:27px}
+html.m .kicker{font-size:11px;letter-spacing:.16em}
+html.m .body{font-size:15.5px}
+html.m .card,html.m .outline{border-radius:18px}
+/* cover */
+html.m .cv-logo{height:40px;margin-bottom:26px}
+html.m .cv-l h1{font-size:40px;letter-spacing:-1.4px}
+html.m .cv-l .body{font-size:16px;margin-top:18px}
+html.m .cv-row{flex-wrap:wrap;margin-top:22px}
+html.m .cv-ph{height:300px!important;border-radius:22px}
+html.m .cv-art{display:flex;justify-content:center}
+html.m .cv-art img{max-height:380px;width:100%}
+/* about */
+html.m .ab-lead{font-size:22px}
+html.m .ab-ph{height:340px!important;border-radius:22px;box-shadow:none}
+/* solutions */
+html.m .so-box{width:auto;padding:20px}
+html.m .so-box h3{font-size:24px}
+html.m .so-roles{width:auto;grid-template-columns:1fr 1fr;gap:8px}
+html.m .so-roles span{font-size:13px;padding:10px}
+/* process */
+html.m .pr-steps{grid-template-columns:1fr!important;gap:14px}
+html.m .pr-s{flex-direction:row;align-items:flex-start;gap:14px}
+html.m .pr-s .nd{width:44px;height:44px;font-size:15px;flex:none}
+html.m .pr-s .cd{min-height:0;flex:1;opacity:1!important}
+/* staffing */
+html.m .sf-grid{grid-template-columns:1fr}
+/* advantages */
+html.m .ad-cols{grid-template-columns:1fr;gap:14px}
+html.m .ad-col{min-height:0}
+html.m .ad-col::after{transform:scaleX(1)}
+/* latam */
+html.m .la-card{padding:10px 20px;border-radius:20px;box-shadow:none}
+html.m .la-it{grid-template-columns:44px 1fr;opacity:1!important}
+html.m .la-it .nm{font-size:38px}
+html.m .la-ph{height:230px!important;border-radius:20px}
+html.m .la-t .ttl{font-size:30px}
+/* markets */
+html.m .mk-t .ttl{color:#1d1d1d}
+html.m .mk-map svg{height:auto}
+html.m .mk-regs{grid-template-columns:1fr 1fr;gap:16px}
+/* stats */
+html.m .st-t{text-align:left}
+html.m .st-t .kicker{justify-content:flex-start!important}
+html.m .st-t .ttl{font-size:29px}
+html.m .st-grid{grid-template-columns:1fr 1fr;gap:10px}
+html.m .st-c{min-height:0;padding:18px 16px}
+html.m .st-c .v{font-size:36px}
+html.m .st-c .l{font-size:13px}
+html.m .st-low{grid-template-columns:1fr;gap:14px}
+html.m .st-p{height:auto}
+/* talent */
+html.m .tp-live{margin-top:12px}
+html.m .tp-cats{margin-top:14px}
+html.m .tp-menu{left:0;right:auto}
+html.m .tp-grid{grid-template-columns:1fr 1fr;gap:10px}
+html.m .tp-c{min-height:0;padding:14px}
+html.m .tp-c img,html.m .tp-ph0{width:72px;height:72px;border-radius:16px}
+html.m .tp-c b{font-size:16px}
+html.m .tp-c span{font-size:12.5px}
+html.m .tp-pg{margin-top:14px}
+html.m .tp-spot{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;z-index:90;border-radius:0;grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow:auto;padding:20px;gap:18px}
+html.m .tp-spot .ph{height:300px}
+html.m .tp-spot h3{font-size:32px}
+html.m .tp-spot{display:block}
+html.m .tp-spot .ph{margin-bottom:18px}
+html.m .tp-spot ul{overflow:visible}
+html.m .tp-spot .act{position:sticky;bottom:-20px;margin:18px -20px -20px;background:#1f1f1f;padding:14px 20px;border-top:1px solid #333}
+/* clutch */
+html.m .cl-rt b{font-size:96px;letter-spacing:-4px}
+html.m .cl-rt span{font-size:20px}
+html.m .cl-img{perspective:none}
+html.m .cl-img img{transform:none;height:auto;border-radius:18px}
+/* privacy */
+html.m .pv-badges{flex-wrap:wrap}
+html.m .pv-imgs img{height:80px}
+html.m .pv-cards{grid-template-columns:1fr;gap:14px}
+html.m .pv-c{min-height:0;padding:22px}
+html.m .pv-c h3{font-size:21px}
+/* terms */
+html.m .tm-chips{flex-wrap:wrap}
+html.m .tm-cols{grid-template-columns:1fr;gap:14px}
+html.m .tm-it h4{font-size:17px}
+html.m .tm-it p{font-size:14.5px}
+/* pricing */
+html.m .pg-grid{grid-template-columns:1fr;gap:12px}
+html.m .pg-c{height:190px}
+html.m .pc-ctrl{padding:20px}
+html.m .pc-price{padding:24px 22px;overflow:hidden}
+html.m .pc-val{font-size:56px;letter-spacing:-2px}
+html.m .pc-role{font-size:22px}
+html.m .pc-sav{margin-top:22px}
+html.m .pc-right{gap:14px}
+/* closing */
+html.m .cs-big{flex-wrap:wrap;gap:12px}
+html.m .cs-big span{font-size:52px}
+html.m .cs-big b{font-size:54px;padding:2px 20px 6px;border-radius:18px}
+html.m .cs-thx{font-size:26px;margin-top:18px}
+html.m .cs-steps div{font-size:15.5px}
 </style>
 </head>
 <body>
@@ -528,6 +658,7 @@ img{display:block}
       <button class="avatar" id="avBtn" aria-label="Account"></button>
     </div>
   </header>
+  <div id="mbTip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg><span data-t="mobileTip"></span><button aria-label="Close" id="mbTipX">×</button></div>
   <div class="menu hidden" id="menu"></div>
   <div id="scenes"></div>
   <div class="tl" id="tl"><div class="tl-rail"></div><div class="tl-fill" id="tlFill"></div><div id="tlDots"></div><div class="tl-cur" id="tlCur"></div></div>
@@ -548,12 +679,12 @@ var UI = {
   en:{restricted:'Restricted access',loginTitle:'Glofy Sales Deck',loginSub:'Sign in with your Glofy account to open the presentation.',email:'Corporate email',password:'Password',signIn:'Sign in',help:'Access managed by Comms',
       full:'Full screen',exitFull:'Exit full',rotate:'Rotate your phone',rotateSub:'The presentation is designed for landscape view.',
       signOut:'Sign out',admin:'Open admin',overview:'Overview',keys:'← → navigate · O overview · F full screen · L language',
-      next:'Next',build:'Click or → to continue',slides:'slides',share:'Share with a client',preparedFor:'Prepared for',contact:'Contact',
+      next:'Next',build:'Click or → to continue',slides:'slides',share:'Share with a client',preparedFor:'Prepared for',contact:'Contact',mobileTip:'Best viewed on a desktop or with your phone in landscape. All the content is available below.',
       err:{invalid_credentials:'Incorrect email or password.',locked:'Too many attempts. Try again in 15 minutes.',missing_credentials:'Enter your email and password.',session_expired:'Your session expired. Please sign in again.',unauthorized:'Your access is not active.',network:'Connection error. Check your network and try again.',no_content:'The presentation has no content yet.',server_error:'Unexpected error. Try again.',not_initialized:'The backend is not initialized yet.',config:'The API URL is not configured (config.js).',share_expired:'This link has expired. Ask your Glofy contact for a new one.',share_not_found:'This link is not available. Ask your Glofy contact for a new one.'}},
   es:{restricted:'Acceso restringido',loginTitle:'Glofy Sales Deck',loginSub:'Ingresá con tu cuenta de Glofy para abrir la presentación.',email:'Mail corporativo',password:'Contraseña',signIn:'Ingresar',help:'Accesos gestionados por Comms',
       full:'Pantalla completa',exitFull:'Salir',rotate:'Girá el teléfono',rotateSub:'La presentación está pensada para verse en horizontal.',
       signOut:'Cerrar sesión',admin:'Abrir admin',overview:'Índice',keys:'← → navegar · O índice · F pantalla completa · L idioma',
-      next:'Siguiente',build:'Click o → para continuar',slides:'slides',share:'Compartir con un cliente',preparedFor:'Preparado para',contact:'Contacto',
+      next:'Siguiente',build:'Click o → para continuar',slides:'slides',share:'Compartir con un cliente',preparedFor:'Preparado para',contact:'Contacto',mobileTip:'La experiencia es mejor en desktop o con el teléfono en horizontal. Todo el contenido está disponible abajo.',
       err:{invalid_credentials:'Mail o contraseña incorrectos.',locked:'Demasiados intentos. Probá de nuevo en 15 minutos.',missing_credentials:'Completá mail y contraseña.',session_expired:'La sesión venció. Volvé a ingresar.',unauthorized:'Tu acceso no está activo.',network:'Error de conexión. Revisá la red y probá de nuevo.',no_content:'La presentación todavía no tiene contenido.',server_error:'Error inesperado. Probá de nuevo.',not_initialized:'El backend todavía no está inicializado.',config:'Falta configurar la URL de la API (config.js).',share_expired:'Este link venció. Pídale uno nuevo a su contacto de Glofy.',share_not_found:'Este link no está disponible. Pídale uno nuevo a su contacto de Glofy.'}}
 };
 
@@ -742,6 +873,7 @@ R.latam = { render: function(s){ var x = s.data;
     '<div class="photo la-ph" data-in="right" style="--d:.3s"><img src="' + src(x.image) + '" alt=""></div>' +
     '<div class="la-t" data-in style="--d:.4s"><div class="kicker">' + T(s.chapter) + '</div><h2 class="ttl" style="margin-top:14px">' + T(x.title) + ' <b>' + T(x.titleAccent) + '</b></h2></div>';
 }, builds: function(s){ return (s.data.items || []).length; },
+   mobileBuild: 0,
    onBuild: function(el, b){ var card = $('.la-card', el); card.classList.toggle('focus', b > 0); $$('.la-it', el).forEach(function(it){ it.classList.toggle('hl', Number(it.getAttribute('data-i')) === b); }); } };
 function lbl(c, cx, cy, ri, dl){
   var p = c.labelPos || 'right', lx = cx + 7, ly = cy + 4, a = 'start';
@@ -1008,12 +1140,21 @@ var Deck = window.Deck = {
     if (SHARED) {
       $('#avBtn').classList.add('hidden');
       var old = $('#shareChip'); if (old) old.remove();
-      if (USER && USER.email) $('#avBtn').insertAdjacentHTML('beforebegin', '<a class="share-chip" id="shareChip" href="mailto:' + esc(USER.email) + '">' + ui('contact') + ' · <b>' + esc(USER.name || USER.email) + '</b></a>');
+      if (USER && USER.email) $('#avBtn').insertAdjacentHTML('beforebegin', '<a class="share-chip" id="shareChip" href="mailto:' + esc(USER.email) + '"><span class="sc-l">' + ui('contact') + ' · </span><b>' + esc(USER.name || USER.email) + '</b></a>');
     }
     this.renderTimeline();
     this.renderMenu();
   },
-  rerender: function(){ var c = Math.min(this.cur, Math.max(0, (CONTENT.slides || []).length - 1)), b = this.build; this.render(); this.cur = Math.min(c, this.scenes.length - 1); this.show(this.cur, b, true); syncAll(); },
+  rerender: function(){ var c = Math.min(this.cur, Math.max(0, (CONTENT.slides || []).length - 1)), b = this.build; this.render(); this.cur = Math.min(c, this.scenes.length - 1); if (MOBILE) this.mobileAll(); else this.show(this.cur, b, true); syncAll(); },
+  /* Modo lectura vertical: todas las slides visibles y completas, una debajo de otra. */
+  mobileAll: function(){
+    this.scenes.forEach(function(sc){
+      sc.el.classList.add('active');
+      $$('[data-in],[data-b]', sc.el).forEach(function(n){ n.classList.add('on'); });
+      if (sc.r.onBuild) sc.r.onBuild.call(sc.r, sc.el, sc.r.mobileBuild != null ? sc.r.mobileBuild : sc.builds);
+      if (sc.r.enter) sc.r.enter(sc.el, sc.slide);
+    });
+  },
   renderTimeline: function(){
     var n = this.scenes.length, self = this;
     $('#tlDots').innerHTML = this.scenes.map(function(sc, i){ var pct = n > 1 ? i / (n - 1) * 100 : 0; return '<button class="tl-dot" style="left:' + pct + '%" data-i="' + i + '"><span class="tip">' + T(sc.slide.chapter) + '</span></button>'; }).join('');
@@ -1038,6 +1179,7 @@ var Deck = window.Deck = {
   indexOfType: function(type){ for (var i = 0; i < this.scenes.length; i++) if (this.scenes[i].slide.type === type) return i; return this.cur; },
   show: function(i, build, instant){
     i = Math.max(0, Math.min(this.scenes.length - 1, i));
+    if (MOBILE) { this.cur = i; var ms = this.scenes[i]; if (ms && !instant) ms.el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     var prev = this.scenes[this.cur];
     var changed = i !== this.cur || instant;
     if (changed && prev) {
@@ -1079,6 +1221,7 @@ var Deck = window.Deck = {
     var self = this;
     document.addEventListener('keydown', function(e){
       if ($('#viewport').classList.contains('hidden')) return;
+      if (MOBILE) { if (e.key === 'Escape') { var ms = self.scenes[self.cur]; self.scenes.forEach(function(sc){ if (sc.r.escape) sc.r.escape(sc.el); }); } return; }
       var tag = (e.target && e.target.tagName) || '';
       if (/INPUT|SELECT|TEXTAREA/.test(tag)) { if (e.key === 'Escape') e.target.blur(); return; }
       var k = e.key;
@@ -1099,13 +1242,29 @@ var Deck = window.Deck = {
     document.addEventListener('click', function(e){ if (!$('#menu').contains(e.target) && e.target !== $('#avBtn')) $('#menu').classList.add('hidden'); });
     var sx = null, sy = null;
     $('#stage').addEventListener('touchstart', function(e){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-    $('#stage').addEventListener('touchend', function(e){ if (sx == null) return; var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { dx < 0 ? self.next() : self.prev(); } sx = null; }, { passive: true });
+    $('#stage').addEventListener('touchend', function(e){ if (sx == null || MOBILE) return; var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { dx < 0 ? self.next() : self.prev(); } sx = null; }, { passive: true });
     window.addEventListener('resize', fit);
+    window.addEventListener('orientationchange', function(){ setTimeout(fit, 250); });
+    $('#mbTipX').addEventListener('click', function(){ $('#mbTip').classList.add('off'); try { sessionStorage.setItem('glofy_mbtip', '1'); } catch(e){} });
+    try { if (sessionStorage.getItem('glofy_mbtip')) $('#mbTip').classList.add('off'); } catch(e){}
     document.addEventListener('fullscreenchange', function(){ fsLabel(); setTimeout(fit, 60); });
   }
 };
 
-function fit(){ var s = Math.min(window.innerWidth / 1600, window.innerHeight / 900); $('#stage').style.transform = 'scale(' + s + ')'; }
+var MOBILE = false;
+function isMobile(){ var w = window.innerWidth, h = window.innerHeight; return !PREVIEW && (w < 820 || (h > w && w < 1000)); }
+function fit(){
+  var m = isMobile();
+  if (m !== MOBILE) {
+    MOBILE = m;
+    document.documentElement.classList.toggle('m', m);
+    if (Deck.ready && Deck.scenes.length) {
+      if (m) { Deck.mobileAll(); var h = location.hash.replace('#', ''); var t0 = h && document.getElementById('s-' + h); if (t0) setTimeout(function(){ t0.scrollIntoView(); }, 50); }
+      else { Deck.scenes.forEach(function(sc){ sc.el.classList.remove('active'); }); Deck.show(Deck.cur, 0, true); }
+    }
+  }
+  $('#stage').style.transform = m ? 'none' : 'scale(' + Math.min(window.innerWidth / 1600, window.innerHeight / 900) + ')';
+}
 function toggleFs(){ if (!document.fullscreenElement) { (document.documentElement.requestFullscreen || function(){}).call(document.documentElement); } else { document.exitFullscreen(); } }
 function fsLabel(){ var b = $('#fsBtn'); if (b) b.textContent = document.fullscreenElement ? ui('exitFull') : ui('full'); }
 
