@@ -68,6 +68,9 @@ main{min-width:0}
 .sl-h .tt b{display:block;font-size:14px}
 .sl-h .tt span{font-size:12px;color:var(--muted)}
 .sl.off .sl-h .tt{opacity:.45}
+.vis{border:1px solid rgba(206,255,0,.5);background:rgba(206,255,0,.08);color:var(--lime);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit}
+.vis.priv{border-color:#6a5420;background:#3a2f12;color:#ffd166}
+span.vis{cursor:default}
 .tog{position:relative;width:38px;height:22px;flex:none}
 .tog input{opacity:0;width:0;height:0}
 .tog span{position:absolute;inset:0;background:#444;border-radius:999px;cursor:pointer;transition:.2s}
@@ -138,14 +141,13 @@ table.t th.num{text-align:right}
 <div id="app" class="hidden">
   <aside>
     <img src="assets/logo-white.svg" alt="Glofy">
-    <div class="sub">Sales Deck · Admin</div>
-    <button class="nav" data-tab="share">Compartir con clientes</button>
-    <button class="nav adm" data-tab="slides">Slides</button>
-    <button class="nav adm" data-tab="pricing">Tarifas</button>
-    <button class="nav adm" data-tab="general">General</button>
+    <div class="sub">Brochure · Admin</div>
+    <button class="nav ed" data-tab="slides">Slides</button>
+    <button class="nav ed" data-tab="pricing">Tarifas</button>
+    <button class="nav ed" data-tab="general">General</button>
     <button class="nav adm" data-tab="users">Usuarios</button>
     <button class="nav adm" data-tab="activity">Actividad</button>
-    <button class="nav adm" data-tab="versions">Versiones</button>
+    <button class="nav ed" data-tab="versions">Versiones</button>
     <button class="nav" data-tab="account">Mi cuenta</button>
     <div class="me" id="me"></div>
   </aside>
@@ -204,10 +206,12 @@ $('#lgForm').addEventListener('submit', function(e){
 
 function boot(){
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
-  var isAdm = S.user.role === 'admin';
+  var isAdm = S.user.role === 'admin', canEd = isAdm || S.user.role === 'editor';
   $$('aside .nav.adm').forEach(function(b){ b.classList.toggle('hidden', !isAdm); });
-  ['#saveBtn','#discardBtn','#dirty','#savedInfo'].forEach(function(q){ $(q).style.display = isAdm ? '' : 'none'; });
-  if (!isAdm || location.hash === '#share') S.tab = 'share';
+  $$('aside .nav.ed').forEach(function(b){ b.classList.toggle('hidden', !canEd); });
+  ['#saveBtn','#discardBtn','#dirty','#savedInfo'].forEach(function(q){ $(q).style.display = canEd ? '' : 'none'; });
+  if (!canEd) S.tab = 'account';
+  else if (!isAdm && (S.tab === 'users' || S.tab === 'activity')) S.tab = 'slides';
   $('#me').innerHTML = '<b>' + esc(S.user.name || S.user.email) + '</b>' + esc(S.user.email) + '<br><a href="#" id="outBtn">Cerrar sesión</a>';
   $('#outBtn').addEventListener('click', function(e){ e.preventDefault(); if (isDirty() && !confirm('Hay cambios sin publicar. ¿Salir igual?')) return; api('logout').catch(function(){}); relogin(); $('#lgErr').textContent = ''; });
   $('#view').innerHTML = '<div class="panel">Cargando contenido…</div>';
@@ -217,7 +221,7 @@ function boot(){
   }).catch(function(err){ $('#view').innerHTML = '<div class="panel">' + esc(em(err)) + '</div>'; });
 }
 $$('aside .nav').forEach(function(b){ b.addEventListener('click', function(){ go(b.getAttribute('data-tab')); }); });
-var TITLES = { share:'Compartir con clientes', slides:'Slides de la presentación', pricing:'Tarifas y calculadora', general:'Configuración general', users:'Usuarios y accesos', activity:'Actividad', versions:'Versiones publicadas', account:'Mi cuenta' };
+var TITLES = { share:'Links anteriores', slides:'Slides de la presentación', pricing:'Tarifas y calculadora', general:'Configuración general', users:'Usuarios y accesos', activity:'Actividad', versions:'Versiones publicadas', account:'Mi cuenta' };
 function go(tab){
   S.tab = tab; $$('aside .nav').forEach(function(b){ b.classList.toggle('cur', b.getAttribute('data-tab') === tab); });
   $('#tabTitle').textContent = TITLES[tab]; window.scrollTo(0, 0);
@@ -232,7 +236,7 @@ function renderSaved(){ $('#savedInfo').textContent = S.meta && S.meta.updatedAt
 window.addEventListener('beforeunload', function(e){ if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
 $('#discardBtn').addEventListener('click', function(){ if (!isDirty() || !confirm('¿Descartar todos los cambios sin publicar?')) return; S.content = JSON.parse(S.original); changed(); go(S.tab); });
 $('#saveBtn').addEventListener('click', function(){
-  modal('<h3>Publicar cambios</h3><p class="hint" style="color:var(--muted);margin:0 0 12px">Los comerciales ven la versión nueva al abrir la presentación. La versión anterior queda guardada en Versiones.</p><div class="f"><label>Nota del cambio (opcional)</label><input type="text" id="mNote" placeholder="Ej.: actualización de tarifas Q1"></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="mGo">Publicar</button></div>', function(box, close){
+  modal('<h3>Publicar cambios</h3><p class="hint" style="color:var(--muted);margin:0 0 12px">La presentación pública (glofy.co/brochure) y la vista del equipo se actualizan al publicar. La versión anterior queda guardada en Versiones.</p><div class="f"><label>Nota del cambio (opcional)</label><input type="text" id="mNote" placeholder="Ej.: actualización de tarifas Q1"></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="mGo">Publicar</button></div>', function(box, close){
     $('#mNote', box).focus();
     $('#mGo', box).addEventListener('click', function(){
       var b = this; b.disabled = true; b.textContent = 'Publicando…';
@@ -259,9 +263,9 @@ function modal(html, onMount){
 }
 
 /* ------------- generic form ------------- */
-var LABELS = { steps:'Pasos', tag:'Etiqueta', benefits:'Beneficios', glofyTitle:'Título · Glofy gestiona', glofyItems:'Ítems · Glofy gestiona', clientTitle:'Título · el cliente dirige', clientItems:'Ítems · el cliente dirige', groups:'Bloques', chips:'Chips', source:'Fuente de perfiles (profiles.json)', liveLabel:'Texto “en vivo”', allLabel:'Texto “Todos”', openHint:'Ayuda', highlightsTitle:'Título de fortalezas', videoLabel:'Texto del botón de video', backLabel:'Texto “volver”', emptyLabel:'Texto sin perfiles', title:'Título', titleAccent:'Título · parte destacada', eyebrow:'Antetítulo', subtitle:'Bajada', paragraphs:'Párrafos', lead:'Frase principal', pillars:'Pilares (chips)', image:'Imagen', roles:'Perfiles', rolesTitle:'Título de perfiles', service:'Servicio', tagline:'Tagline', columns:'Columnas', items:'Ítems', text:'Texto', regions:'Regiones', countries:'Países', name:'Nombre', x:'Mapa · X (0–1039)', y:'Mapa · Y (0–529)', labelPos:'Posición de la etiqueta', hub:'Hub de talento', label:'Etiqueta', stats:'Indicadores', value:'Valor (el número se anima)', clientsTitle:'Título · clientes', clientsImage:'Imagen de logos de clientes', techTitle:'Título · tecnologías', technologies:'Tecnologías', rating:'Calificación', ratingLabel:'Texto junto a la calificación', source:'Fuente', highlights:'Reseñas destacadas', score:'Puntaje', project:'Proyecto', link:'Link', intro:'Introducción', badges:'Sellos (texto)', cards:'Tarjetas', footnote:'Nota al pie', badgeImages:'Imágenes de sellos', fromLabel:'Texto “Desde”', perMonth:'Texto “por mes”', note:'Nota', defaultRole:'Puesto inicial', defaultSeniority:'Seniority inicial', defaultLanguage:'Idioma inicial', defaultCurrency:'Moneda inicial', pre:'Texto previo', accent:'Texto destacado', thanks:'Agradecimiento', contactTitle:'Título del contacto', steps:'Próximos pasos', website:'Sitio web', badge:'Sello', confidential:'Leyenda de confidencialidad (header)', footer:'Pie', brand:'Marca', planName:'Nombre del plan', priceLabel:'Etiqueta del precio', allIn:'Texto “todo incluido”', includesTitle:'Título de lo incluido', includes:'La tarifa incluye', savingsLabel:'Título de ahorro', savingsNote:'Texto de ahorro', localRefLabel:'Etiqueta referencia local', disclaimer:'Disclaimer', labels:'Etiquetas de la calculadora', role:'Puesto', seniority:'Seniority', language:'Idioma', currency:'Moneda', ssr:'Semi-Senior', sr:'Senior', es:'Español', bi:'Bilingüe', matrix:'Título de la tabla de combinaciones', onRequest:'Texto “a consultar”' };
+var LABELS = { url:'Link (https://…)', ctaLabel:'Texto del botón', featuredTitle:'Título · destacadas', industriesTitle:'Título · industrias', readLabel:'Texto “leer historia”', featured:'Historias destacadas (máx. 3)', industries:'Industrias (máx. 8)', client:'Cliente', industry:'Industria', headline:'Titular', summary:'Resumen', tags:'Tecnologías / etiquetas', clients:'Clientes', talentLabel:'Mapa · texto talento', usLabel:'Mapa · texto EE. UU.', euLabel:'Mapa · texto Europa', teamTitle:'Tarjeta equipo · título', teamNote:'Tarjeta equipo · texto', joinLabel:'Tarjeta equipo · “se suma”', reviewsTitle:'Título · reviews', reviews:'Reviews de Clutch', quote:'Cita del cliente (opcional)', q:'Pregunta', a:'Respuesta', publicContact:'Mail de contacto en la versión pública (opcional)', steps:'Pasos', tag:'Etiqueta', benefits:'Beneficios', glofyTitle:'Título · Glofy gestiona', glofyItems:'Ítems · Glofy gestiona', clientTitle:'Título · el cliente dirige', clientItems:'Ítems · el cliente dirige', groups:'Bloques', chips:'Chips', source:'Fuente de perfiles (profiles.json)', liveLabel:'Texto “en vivo”', allLabel:'Texto “Todos”', openHint:'Ayuda', highlightsTitle:'Título de fortalezas', videoLabel:'Texto del botón de video', backLabel:'Texto “volver”', emptyLabel:'Texto sin perfiles', title:'Título', titleAccent:'Título · parte destacada', eyebrow:'Antetítulo', subtitle:'Bajada', paragraphs:'Párrafos', lead:'Frase principal', pillars:'Pilares (chips)', image:'Imagen', roles:'Perfiles', rolesTitle:'Título de perfiles', service:'Servicio', tagline:'Tagline', columns:'Columnas', items:'Ítems', text:'Texto', regions:'Regiones', countries:'Países', name:'Nombre', x:'Mapa · X (0–1039)', y:'Mapa · Y (0–529)', labelPos:'Posición de la etiqueta', hub:'Hub de talento', label:'Etiqueta', stats:'Indicadores', value:'Valor (el número se anima)', clientsTitle:'Título · clientes', clientsImage:'Imagen de logos de clientes', techTitle:'Título · tecnologías', technologies:'Tecnologías', rating:'Calificación', ratingLabel:'Texto junto a la calificación', source:'Fuente', highlights:'Reseñas destacadas', score:'Puntaje', project:'Proyecto', link:'Link', intro:'Introducción', badges:'Sellos (texto)', cards:'Tarjetas', footnote:'Nota al pie', badgeImages:'Imágenes de sellos', fromLabel:'Texto “Desde”', perMonth:'Texto “por mes”', note:'Nota', defaultRole:'Puesto inicial', defaultSeniority:'Seniority inicial', defaultLanguage:'Idioma inicial', defaultCurrency:'Moneda inicial', pre:'Texto previo', accent:'Texto destacado', thanks:'Agradecimiento', contactTitle:'Título del contacto', steps:'Próximos pasos', website:'Sitio web', badge:'Sello', confidential:'Leyenda de confidencialidad (header)', footer:'Pie', brand:'Marca', planName:'Nombre del plan', priceLabel:'Etiqueta del precio', allIn:'Texto “todo incluido”', includesTitle:'Título de lo incluido', includes:'La tarifa incluye', savingsLabel:'Título de ahorro', savingsNote:'Texto de ahorro', localRefLabel:'Etiqueta referencia local', disclaimer:'Disclaimer', labels:'Etiquetas de la calculadora', role:'Puesto', seniority:'Seniority', language:'Idioma', currency:'Moneda', ssr:'Semi-Senior', sr:'Senior', es:'Español', bi:'Bilingüe', matrix:'Título de la tabla de combinaciones', onRequest:'Texto “a consultar”' };
 var ENUMS = { labelPos:['right','left','top','bottom'], defaultSeniority:['ssr','sr'], defaultLanguage:['es','bi'], defaultCurrency:['usd','eur'] };
-var ASSETS = ['assets/hero-1.jpg','assets/hero-2.jpg','assets/office-dark.jpg','assets/talent-headset.jpg','assets/team-laptop.jpg','assets/team-group.jpg','assets/clutch-reviews.jpg','assets/clients.png','assets/badge-dpf.png','assets/badge-gdpr.png','assets/globe.png','assets/grp-high.jpg','assets/grp-enterprise.jpg','assets/grp-core.jpg','assets/grp-nodev.jpg'];
+var ASSETS = ['assets/latam-jobs.webp','assets/grp-high.svg','assets/grp-enterprise.svg','assets/grp-core.svg','assets/grp-nodev.svg','assets/grp-bd.svg','assets/grp-erpcrm.svg','assets/hero-1.jpg','assets/hero-2.jpg','assets/office-dark.jpg','assets/talent-headset.jpg','assets/team-laptop.jpg','assets/team-group.jpg','assets/clutch-reviews.jpg','assets/clients.png','assets/badge-dpf.png','assets/badge-gdpr.png','assets/globe.png','assets/grp-high.jpg','assets/grp-enterprise.jpg','assets/grp-core.jpg','assets/grp-nodev.jpg'];
 function isI18n(v){ if (!v || typeof v !== 'object' || Array.isArray(v)) return false; var k = Object.keys(v); return k.length > 0 && k.every(function(x){ return (x === 'en' || x === 'es') && typeof v[x] === 'string'; }); }
 function isImgKey(k){ return /image|img|images$/i.test(k || ''); }
 function lab(k){ return LABELS[k] || (/^\d+$/.test(k) ? '' : k); }
@@ -424,10 +428,10 @@ function loadShares(){
 }
 
 /* ------------- tab: slides ------------- */
-var TYPE_NAMES = { cover:'Portada', about:'Sobre nosotros', solutions:'Soluciones', advantages:'Beneficios Glofy', latam:'Ventajas LATAM', markets:'Mercados (mapa)', stats:'Estadísticas y clientes', clutch:'Clutch', privacy:'Protección de datos', pricingGroups:'Tarifas por grupo', pricingCalculator:'Calculadora de tarifas', closing:'Cierre y contacto', process:'Cómo funciona (proceso)', staffing:'Modelo de servicio', terms:'Condiciones comerciales', talentProfiles:'Perfiles en vivo (Recruiting)' };
+var TYPE_NAMES = { stories:'Success stories (docs.glofy.co/stories)', staffAug:'Staff Augmentation (animado)', track:'Track record + reviews', qa:'Preguntas frecuentes (Q&A)', cover:'Portada', about:'Sobre nosotros', solutions:'Soluciones', advantages:'Beneficios Glofy', latam:'Ventajas LATAM', markets:'Mercados (mapa)', stats:'Estadísticas y clientes', clutch:'Clutch', privacy:'Protección de datos', pricingGroups:'Tarifas por grupo', pricingCalculator:'Calculadora de tarifas', closing:'Cierre y contacto', process:'Cómo funciona (proceso)', staffing:'Modelo de servicio', terms:'Condiciones comerciales', talentProfiles:'Perfiles en vivo (Recruiting)' };
 function viewSlides(){
   var v = $('#view');
-  v.innerHTML = '<div class="split"><div><div class="panel" style="padding:14px 18px"><p class="hint" style="margin:0">Activá/desactivá slides, cambiá el orden y editá los textos en inglés y español. La vista previa muestra el borrador; los comerciales lo ven recién al <b>publicar</b>.</p></div><div class="sl-list" id="slList"></div></div>' + previewHTML() + '</div>';
+  v.innerHTML = '<div class="split"><div><div class="panel" style="padding:14px 18px"><p class="hint" style="margin:0">Activá/desactivá slides, cambiá el orden y editá los textos en inglés y español. <b>Público</b> = se ve en glofy.co/brochure sin login · <b>Solo equipo</b> = solo con login. Los rates nunca salen en la versión pública. Los cambios se ven al <b>publicar</b>.</p></div><div class="sl-list" id="slList"></div></div>' + previewHTML() + '</div>';
   drawSlides(); mountPreview();
 }
 function drawSlides(){
@@ -436,11 +440,13 @@ function drawSlides(){
   sl.forEach(function(s, i){
     var el = document.createElement('div'); el.className = 'sl' + (s.enabled === false ? ' off' : '') + (S.openSlide === s.id ? ' open' : '');
     el.innerHTML = '<div class="sl-h"><span class="n">' + (i + 1) + '</span><div class="tt"><b>' + esc(tx(s.chapter)) + '</b><span>' + esc(TYPE_NAMES[s.type] || s.type) + ' · ' + esc(s.id) + '</span></div>' +
+      (s.type === 'pricingCalculator' ? '<span class="vis priv" title="La calculadora solo la ve el equipo logueado">Solo equipo</span>' : '<button class="vis' + (s.public === false ? ' priv' : '') + '" data-a="pub" title="Público: visible en glofy.co/brochure sin login. Solo equipo: solo con login.">' + (s.public === false ? 'Solo equipo' : 'Público') + '</button>') +
       '<label class="tog" title="Mostrar en la presentación"><input type="checkbox"' + (s.enabled !== false ? ' checked' : '') + '><span></span></label>' +
       '<button class="btn ic sm" data-a="up" title="Subir">↑</button><button class="btn ic sm" data-a="down" title="Bajar">↓</button></div>';
     var h = $('.sl-h', el);
     h.addEventListener('click', function(e){ if (e.target.closest('button,label')) return; S.openSlide = S.openSlide === s.id ? null : s.id; pvSlide = s.id; drawSlides(); pushPreview(); });
     $('input', h).addEventListener('change', function(){ s.enabled = this.checked; el.classList.toggle('off', !this.checked); changed(); });
+    var pb = $('[data-a=pub]', h); if (pb) pb.onclick = function(){ s.public = s.public === false ? true : false; drawSlides(); changed(); };
     $('[data-a=up]', h).onclick = function(){ if (i > 0) { sl.splice(i - 1, 0, sl.splice(i, 1)[0]); drawSlides(); changed(); } };
     $('[data-a=down]', h).onclick = function(){ if (i < sl.length - 1) { sl.splice(i + 1, 0, sl.splice(i, 1)[0]); drawSlides(); changed(); } };
     if (S.openSlide === s.id) {
@@ -536,7 +542,7 @@ function userForm(u){
   modal('<h3>' + (isNew ? 'Nuevo usuario' : 'Editar usuario') + '</h3>' +
     '<div class="f"><label>Mail corporativo</label><input type="email" id="uE" value="' + esc(u.email) + '"' + (isNew ? '' : ' disabled') + '></div>' +
     '<div class="f"><label>Nombre (se muestra en la slide de contacto)</label><input type="text" id="uN" value="' + esc(u.name) + '" placeholder="Nombre y apellido"></div>' +
-    '<div class="row"><div class="f" style="flex:1"><label>Rol</label><select id="uR"><option value="sales"' + (u.role !== 'admin' ? ' selected' : '') + '>sales · ve la presentación</option><option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>admin · edita todo</option></select></div><div class="f"><label>Activo</label><label class="tog"><input type="checkbox" id="uA"' + (u.active ? ' checked' : '') + '><span></span></label></div></div>' +
+    '<div class="row"><div class="f" style="flex:1"><label>Rol</label><select id="uR"><option value="sales"' + (u.role !== 'admin' && u.role !== 'editor' ? ' selected' : '') + '>sales · ve la presentación con rates</option><option value="editor"' + (u.role === 'editor' ? ' selected' : '') + '>editor · edita contenido y tarifas</option><option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>admin · todo + usuarios</option></select></div><div class="f"><label>Activo</label><label class="tog"><input type="checkbox" id="uA"' + (u.active ? ' checked' : '') + '><span></span></label></div></div>' +
     (isNew ? '<div class="f"><label>Contraseña inicial</label><div class="row"><input type="text" id="uP" value="' + pw + '" style="flex:1"><button class="btn sm" id="uG">Generar</button></div></div>' : '') +
     '<div class="err" id="uErr"></div><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="uS">Guardar</button></div>', function(box, close){
       if (isNew) $('#uG', box).onclick = function(){ $('#uP', box).value = genPass(); };
