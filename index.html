@@ -586,16 +586,16 @@ img{display:block}
 .qa-ct h4{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .qa-ct b{display:block;font-size:19px}
 .qa-ct a{color:var(--lime);font-size:14px;text-decoration:none}
-.qa-list{position:absolute;left:660px;top:112px;width:860px;display:flex;flex-direction:column;gap:8px}
+.qa-list{position:absolute;left:640px;top:108px;width:880px;display:flex;flex-direction:column;gap:6px}
 .qa-it{border-radius:16px;background:var(--card);border:1px solid #363636;transition:border-color .3s}
 .qa-it.open{border-color:rgba(206,255,0,.55)}
-.qa-it button{width:100%;display:flex;align-items:center;gap:14px;text-align:left;background:none;border:none;padding:15px 20px;font-size:16.5px;font-weight:700;color:var(--light);cursor:pointer}
+.qa-it button{width:100%;display:flex;align-items:center;gap:14px;text-align:left;background:none;border:none;padding:12px 18px;font-size:15.5px;font-weight:700;color:var(--light);cursor:pointer}
 .qa-it button i{margin-left:auto;width:26px;height:26px;border-radius:50%;border:1.5px solid #555;display:flex;align-items:center;justify-content:center;font-style:normal;color:var(--lime);transition:transform .3s;flex:none}
 .qa-it.open button i{transform:rotate(45deg);border-color:var(--lime)}
 .qa-it .a{max-height:0;overflow:hidden;transition:max-height .45s var(--ease)}
-.qa-it .a p{padding:0 20px 16px;font-size:15px;line-height:1.55;color:#cfcfcf}
-.qa-it.open .a{max-height:160px}
-.qa-it .n{font-size:12px;font-weight:800;color:var(--lime);min-width:22px}
+.qa-it .a p{padding:0 18px 14px 54px;font-size:14.5px;line-height:1.55;color:#cfcfcf}
+.qa-it.open .a{max-height:220px}
+.qa-it .n{font-size:12px;font-weight:800;color:var(--lime);min-width:22px;flex:none}
 
 /* ---------- public mode ---------- */
 .signin{border:1px solid #4a4a4a;background:rgba(42,42,42,.8);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:11px;font-weight:600;letter-spacing:.06em;color:#bdbdbd}
@@ -1300,7 +1300,7 @@ R.qa = { render: function(s){ var x = s.data; var u = USER || {};
   var ini = (nm || 'Glofy').split(/\s+/).map(function(w){ return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
   return '<div class="qa-l"><div class="kicker" data-in>' + T(x.eyebrow) + '</div><h2 class="ttl" data-in style="--d:.1s">' + T(x.title) + ' <em>' + T(x.titleAccent) + '</em></h2><p class="body" data-in style="--d:.2s">' + T(x.intro) + '</p></div>' +
     '<div class="qa-ct card" data-in style="--d:.35s"><span class="av">' + esc(nm ? ini : 'G') + '</span><div><h4>' + T(x.contactTitle) + '</h4><b>' + esc(nm || 'Glofy') + '</b>' + (mail ? '<a href="mailto:' + esc(mail) + '">' + esc(mail) + '</a>' : '<a href="https://' + esc(x.website || 'glofy.co') + '" target="_blank" rel="noopener">' + esc(x.website || 'glofy.co') + '</a>') + '</div></div>' +
-    '<div class="qa-list">' + (x.items || []).map(function(it, i){ return '<div class="qa-it' + (i === 0 ? ' open' : '') + '" data-in ' + d(i, .2, .05) + '><button type="button"><span class="n">0' + (i + 1) + '</span>' + T(it.q) + '<i>+</i></button><div class="a"><p>' + T(it.a) + '</p></div></div>'; }).join('') + '</div>';
+    '<div class="qa-list">' + (x.items || []).map(function(it, i){ return '<div class="qa-it' + (i === 0 ? ' open' : '') + '" data-in ' + d(i, .2, .05) + '><button type="button"><span class="n">' + (i < 9 ? '0' : '') + (i + 1) + '</span>' + T(it.q) + '<i>+</i></button><div class="a"><p>' + T(it.a) + '</p></div></div>'; }).join('') + '</div>';
 }, mount: function(el){ $$('.qa-it button', el).forEach(function(b){ b.addEventListener('click', function(){ var it = b.parentNode, open = it.classList.contains('open'); $$('.qa-it', el).forEach(function(o){ o.classList.remove('open'); }); if (!open) it.classList.add('open'); }); }); } };
 var EXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>';
 function safeUrl(u){ u = String(u || '').trim(); return /^https:\/\//i.test(u) ? u : ''; }
