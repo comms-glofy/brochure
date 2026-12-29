@@ -1162,7 +1162,7 @@ function grpColor(g, i){ var c = String(g.color || ''); return /^#[0-9a-f]{3,8}$
 function hasRates(){ return allRoles().some(function(o){ return o.r.rates && o.r.rates.usd; }); }
 function hasCalc(){ return (CONTENT.slides || []).some(function(s){ return s.type === 'pricingCalculator' && s.enabled !== false; }); }
 var TP_DEFAULT = 'https://comms-glofy.github.io/talent-profiles/profiles.json';
-var GRP_CATS = { high: ['automation'], nodev: ['marketing-growth'], bd: ['sdr', 'sales-executive', 'account-manager'] };
+var GRP_CATS = { high: ['automation', 'high-specialization'], core: ['core-tech'], nodev: ['marketing-growth', 'design'], enterprise: ['enterprise'], erpcrm: ['erp-crm'], bd: ['sdr', 'sales-executive', 'account-manager'] };
 function roleMin(r, cur){ var m = 0; ['ssr_es','ssr_bi','sr_es','sr_bi'].forEach(function(k){ var v = Number(r.rates && r.rates[cur] && r.rates[cur][k]) || 0; if (v > 0 && (!m || v < m)) m = v; }); return m; }
 function tpSource(){ var u = ''; (CONTENT.slides || []).forEach(function(s){ if (s.type === 'talentProfiles' && s.data && s.data.source) u = s.data.source; }); return u || TP_DEFAULT; }
 function grpCats(g){ var c = g.profileCats; if (typeof c === 'string') c = c.split(/[\s,]+/); if (c && c.length && c[0]) return c; return GRP_CATS[g.id] || []; }
